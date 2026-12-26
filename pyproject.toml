@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "domore-designer-mcp"
+version = "4.3.0"
+description = "Full-featured Windows 11 MCP Server for AutomationDirect Do-more Designer 2.11.x and BRX PLCs (Hybrid Text/Mnemonic Engine + Windows UI Automation + Direct REST/Modbus/OPC-UA/DMLogger)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Do-more Designer MCP Contributors" }
+]
+keywords = [
+    "mcp",
+    "plc",
+    "brx",
+    "do-more",
+    "do-more-designer",
+    "automationdirect",
+    "host-engineering",
+    "modbus",
+    "industrial-automation",
+    "windows",
+]
+dependencies = [
+    "mcp>=1.12.0,<2.0.0",
+    "pydantic>=2.0.0",
+    "httpx>=0.27.0",
+    "pillow>=10.0.0",
+    "pywinauto>=0.6.8; sys_platform == 'win32'",
+    "pywin32>=306; sys_platform == 'win32'",
+    "comtypes>=1.4.0; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+opcua = [
+    "asyncua>=1.1.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+domore-designer-mcp = "domore_designer_mcp.server:main"
+domore-mcp-doctor = "domore_designer_mcp.doctor:main"
+domore-mcp-verify = "domore_designer_mcp.installer_verify:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/domore_designer_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]

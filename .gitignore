@@ -1,0 +1,22 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+*.whl
+
+# Local installer / runtime logs & backups
+install_log.txt
+install_report.json
+*.bak
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

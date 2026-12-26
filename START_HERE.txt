@@ -1,0 +1,24 @@
+========================================================================
+  Do-more Designer 2.11.x & BRX PLC MCP Server - Windows 11 Quick Start
+========================================================================
+
+HOW TO INSTALL:
+  1. Extract this entire ZIP file to any folder (e.g., Downloads or Desktop).
+  2. Double-click:  INSTALL.bat
+
+WHAT THE INSTALLER DOES:
+  * Shows all dependency checks and installation stages before starting.
+  * Verifies Windows 11 (64-bit, Build 22000+) and internet / offline cache.
+  * Detects Do-more Designer 2.11.x, companion tools (DmSim.exe,
+    DMLoader.exe, DmLogger.exe), Public Documents, INI file, and UIPI state.
+  * Checks and installs missing Visual C++ Runtime and Python 3.12 (with
+    your permission via winget or python.org).
+  * Builds an isolated Python virtual environment (.venv) with all Windows 11
+    UI Automation packages (pywinauto, pywin32, comtypes, pillow, mcp, httpx,
+    pydantic, and optional asyncua for Do-more 2.11.x BX-P-OPCUA).
+  * Safely merges Antigravity, Claude Desktop, and/or Cursor MCP configs
+    (automatic timestamped backups and UTF-8 JSON without BOM).
+  * Runs a live MCP handshake self-test verifying all 47 tools, 4 resources,
+    and 3 prompts, and prints your final readiness scorecard.
+
+Full documentation: see README.md
