@@ -38,6 +38,27 @@ class ElevationMismatchError(UIAutomationError):
 WM_COMMAND = 0x0111
 WM_CLOSE = 0x0010
 WM_SETTEXT = 0x000C
+WM_GETTEXT = 0x000D
+WM_GETTEXTLENGTH = 0x000E
+WM_HSCROLL = 0x0114
+WM_VSCROLL = 0x0115
+BM_GETCHECK = 0x00F0
+BM_CLICK = 0x00F5
+EN_CHANGE = 0x0300
+LBN_SELCHANGE = 1
+CBN_SELCHANGE = 1
+LB_SETCURSEL = 0x0186
+LB_GETTEXT = 0x0189
+LB_GETTEXTLEN = 0x018A
+LB_GETCOUNT = 0x018B
+CB_GETCOUNT = 0x0146
+CB_GETLBTEXT = 0x0148
+CB_GETLBTEXTLEN = 0x0149
+CB_SETCURSEL = 0x014E
+TBM_GETPOS = 0x0400
+TBM_SETPOS = 0x0405
+PBM_GETPOS = 0x0408
+IPM_SETADDRESS = 0x0465
 LVM_GETITEMCOUNT = 0x1004
 LVM_ENSUREVISIBLE = 0x1013
 LVM_SCROLL = 0x1014
@@ -144,6 +165,8 @@ def _win32_dlls() -> tuple[Any, Any]:
             ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_size_t),
         ]
         u32.SendMessageTimeoutW.restype = ctypes.c_ssize_t
+        u32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_size_t, ctypes.c_void_p]
+        u32.SendMessageW.restype = ctypes.c_ssize_t
         _U32 = u32
     if _K32 is None:
         k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -188,6 +211,362 @@ def compute_clamped_listview_click_x(lv_left: int, client_width_phys: int, raw_s
     min_x = lv_left + edge_px + 8
     max_x = lv_left + edge_px + max(24, client_width_phys) - 14
     return max(min_x, min(raw_subitem_cx, max_x))
+
+
+def find_dlg_item(root_hwnd: int, ctrl_id: int, *, require_visible: bool = True) -> int:
+    """Locate a Win32 control by integer control ID directly or inside visible embedded child #32770 pages."""
+    if sys.platform != "win32" or not root_hwnd:
+        return 0
+    import win32gui
+
+    try:
+        direct = int(win32gui.GetDlgItem(root_hwnd, int(ctrl_id)) or 0)
+        if direct and win32gui.IsWindowVisible(direct):
+            return direct
+    except Exception:
+        direct = 0
+
+    visible_hits: list[int] = []
+    any_hits: list[int] = []
+
+    def _cb(ch: int, _: Any) -> None:
+        try:
+            if int(win32gui.GetDlgCtrlID(ch) or 0) == int(ctrl_id):
+                any_hits.append(ch)
+                if win32gui.IsWindowVisible(ch):
+                    visible_hits.append(ch)
+        except Exception:
+            pass
+
+    try:
+        win32gui.EnumChildWindows(root_hwnd, _cb, None)
+    except Exception:
+        pass
+    if visible_hits:
+        return visible_hits[0]
+    if require_visible:
+        return 0
+    if direct:
+        return direct
+    return any_hits[0] if any_hits else 0
+
+
+def read_remote_window_text(hwnd: int) -> str:
+    """Cross-process safe text reader using WM_GETTEXT (works for remote Edit, Static, Button, ComboBox)."""
+    if sys.platform != "win32" or not hwnd:
+        return ""
+    import win32gui
+
+    u32, _ = _win32_dlls()
+    try:
+        length = int(u32.SendMessageW(ctypes.c_void_p(hwnd), WM_GETTEXTLENGTH, 0, None))
+        if length > 0:
+            buf = ctypes.create_unicode_buffer(min(length + 2, 65536))
+            u32.SendMessageW(ctypes.c_void_p(hwnd), WM_GETTEXT, len(buf), ctypes.byref(buf))
+            return buf.value
+        return win32gui.GetWindowText(hwnd) or ""
+    except Exception:
+        return ""
+
+
+def set_remote_edit_text(dlg_hwnd: int, ctrl_id: int, text: str) -> bool:
+    """Set text on a Win32 Edit control by ID and notify parent with EN_CHANGE."""
+    if sys.platform != "win32" or not dlg_hwnd:
+        return False
+    import win32gui
+
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return False
+    u32, _ = _win32_dlls()
+    buf = ctypes.create_unicode_buffer(str(text))
+    u32.SendMessageW(ctypes.c_void_p(ch), WM_SETTEXT, 0, ctypes.byref(buf))
+    parent = int(win32gui.GetParent(ch) or dlg_hwnd)
+    u32.PostMessageW(ctypes.c_void_p(parent), WM_COMMAND, (EN_CHANGE << 16) | (ctrl_id & 0xFFFF), ch)
+    return True
+
+
+def find_dlg_button_by_caption(root_hwnd: int, captions: tuple[str, ...]) -> int:
+    """Locate a visible Win32 Button child (including TaskDialog DirectUI CtrlNotifySink buttons with id=0) by caption."""
+    if sys.platform != "win32" or not root_hwnd:
+        return 0
+    import win32gui
+
+    btns: list[tuple[str, int]] = []
+
+    def _cb(ch: int, _: Any) -> None:
+        try:
+            if win32gui.IsWindowVisible(ch) and (win32gui.GetClassName(ch) or "") == "Button":
+                txt = read_remote_window_text(ch).replace("&", "").strip().lower()
+                if txt:
+                    btns.append((txt, ch))
+        except Exception:
+            pass
+
+    try:
+        win32gui.EnumChildWindows(root_hwnd, _cb, None)
+    except Exception:
+        pass
+
+    for want in captions:
+        wl = want.strip().lower()
+        for txt, bh in btns:
+            if txt == wl:
+                return bh
+    return 0
+
+
+def click_any_push_button(dlg_hwnd: int, prefer_dismiss: bool = True) -> bool:
+    """Click a visible push button on a #32770 dialog even when it uses a custom non-IDOK/IDCANCEL control ID."""
+    if sys.platform != "win32" or not dlg_hwnd:
+        return False
+    import win32gui
+
+    u32, _ = _win32_dlls()
+    push_btns: list[tuple[str, int]] = []
+
+    def _cb(ch: int, _: Any) -> None:
+        try:
+            if win32gui.IsWindowVisible(ch) and win32gui.IsWindowEnabled(ch) and (win32gui.GetClassName(ch) or "") == "Button":
+                btype = int(win32gui.GetWindowLong(ch, -16)) & 0x0F
+                if btype in (0, 1):  # BS_PUSHBUTTON or BS_DEFPUSHBUTTON
+                    txt = read_remote_window_text(ch).replace("&", "").strip().lower()
+                    push_btns.append((txt, ch))
+        except Exception:
+            pass
+
+    try:
+        win32gui.EnumChildWindows(dlg_hwnd, _cb, None)
+    except Exception:
+        pass
+    if not push_btns:
+        return False
+    order = ("cancel", "close", "no", "ok", "exit", "continue", "yes") if prefer_dismiss else ("ok", "yes", "continue", "close", "exit")
+    for kw in order:
+        for txt, bh in push_btns:
+            if txt == kw or kw in txt:
+                return bool(u32.PostMessageW(ctypes.c_void_p(bh), BM_CLICK, 0, 0))
+    return bool(u32.PostMessageW(ctypes.c_void_p(push_btns[-1][1]), BM_CLICK, 0, 0))
+
+
+def click_dlg_button_id(dlg_hwnd: int, ctrl_id: int) -> bool:
+    """Background-safe non-blocking button click by Win32 control ID (with TaskDialog UIA Invoke fallback for id=0)."""
+    if sys.platform != "win32" or not dlg_hwnd:
+        return False
+    import win32gui
+
+    u32, _ = _win32_dlls()
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if ch and (win32gui.GetClassName(ch) or "") == "Button" and win32gui.IsWindowEnabled(ch):
+        btype = int(win32gui.GetWindowLong(ch, -16)) & 0x0F
+        if btype != 7:  # Never click BS_GROUPBOX (7)
+            if btype in (0, 1):
+                # BS_PUSHBUTTON / BS_DEFPUSHBUTTON: post BN_CLICKED (WM_COMMAND) directly to parent so it works
+                # 100% reliably even when DmDesigner.exe is in the background!
+                parent = int(win32gui.GetParent(ch) or dlg_hwnd)
+                return bool(u32.PostMessageW(ctypes.c_void_p(parent), WM_COMMAND, int(ctrl_id) & 0xFFFF, ch))
+            # Checkboxes / radio buttons: BM_CLICK toggles state
+            return bool(u32.PostMessageW(ctypes.c_void_p(ch), BM_CLICK, 0, 0))
+
+    id_to_captions: dict[int, tuple[str, ...]] = {
+        1: ("ok", "save", "open", "accept", "exit"),
+        2: ("cancel", "close", "no", "exit"),
+        6: ("yes", "replace", "overwrite"),
+        7: ("no",),
+    }
+    wanted = id_to_captions.get(int(ctrl_id))
+    if wanted:
+        # Windows 11 TaskDialog (e.g. Confirm Save As) buttons have GetDlgCtrlID == 0 (CommandButton_6 / CommandButton_7):
+        # invoke via UIA IInvokeProvider.Invoke() FIRST so it succeeds regardless of foreground window focus!
+        try:
+            from pywinauto.application import Application
+
+            app = Application(backend="uia").connect(handle=dlg_hwnd)
+            wrap = app.window(handle=dlg_hwnd).wrapper_object()
+            want_aid = f"CommandButton_{int(ctrl_id)}"
+            for b in wrap.descendants(control_type="Button"):
+                aid = (b.element_info.automation_id or "").strip()
+                bn = (b.element_info.name or "").replace("&", "").strip().lower()
+                if aid == want_aid or bn in wanted:
+                    b.iface_invoke.Invoke()
+                    return True
+        except Exception:
+            pass
+        bh = find_dlg_button_by_caption(dlg_hwnd, wanted)
+        if bh and win32gui.IsWindowEnabled(bh):
+            bid = int(win32gui.GetDlgCtrlID(bh) or 0)
+            if bid > 0:
+                parent = int(win32gui.GetParent(bh) or dlg_hwnd)
+                return bool(u32.PostMessageW(ctypes.c_void_p(parent), WM_COMMAND, bid & 0xFFFF, bh))
+            try:
+                win32gui.SetForegroundWindow(dlg_hwnd)
+            except Exception:
+                pass
+            return bool(u32.PostMessageW(ctypes.c_void_p(bh), BM_CLICK, 0, 0))
+    return False
+
+
+def get_checkbox_state(dlg_hwnd: int, ctrl_id: int) -> bool:
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return False
+    ok, state = send_message_timeout(ch, BM_GETCHECK)
+    return bool(ok and state == 1)
+
+
+def set_checkbox_state(dlg_hwnd: int, ctrl_id: int, checked: bool) -> bool:
+    import win32gui
+
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch or (win32gui.GetClassName(ch) or "") != "Button" or not win32gui.IsWindowEnabled(ch):
+        return False
+    ok, cur = send_message_timeout(ch, BM_GETCHECK)
+    if not ok:
+        return False
+    if (cur == 1) != bool(checked):
+        u32, _ = _win32_dlls()
+        u32.PostMessageW(ctypes.c_void_p(ch), BM_CLICK, 0, 0)
+        time.sleep(0.06)
+    return True
+
+
+def read_listbox_strings(dlg_hwnd: int, ctrl_id: int) -> list[str]:
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return []
+    u32, _ = _win32_dlls()
+    ok, cnt = send_message_timeout(ch, LB_GETCOUNT)
+    if not ok or cnt <= 0:
+        return []
+    items: list[str] = []
+    for idx in range(min(cnt, 1000)):
+        ok_l, tlen = send_message_timeout(ch, LB_GETTEXTLEN, idx, 0)
+        if not ok_l or tlen < 0:
+            items.append("")
+            continue
+        buf = ctypes.create_unicode_buffer(tlen + 4)
+        u32.SendMessageW(ctypes.c_void_p(ch), LB_GETTEXT, idx, ctypes.byref(buf))
+        items.append(buf.value)
+    return items
+
+
+def select_listbox_string(dlg_hwnd: int, ctrl_id: int, target: str) -> str | None:
+    import win32gui
+
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return None
+    items = read_listbox_strings(dlg_hwnd, ctrl_id)
+    if not items:
+        return None
+    t_low = target.strip().lower()
+    chosen_idx: int | None = None
+    for idx, it in enumerate(items):
+        if it.strip().lower() == t_low:
+            chosen_idx = idx
+            break
+    if chosen_idx is None:
+        for idx, it in enumerate(items):
+            if it.strip().lower().startswith(t_low):
+                chosen_idx = idx
+                break
+    if chosen_idx is None:
+        for idx, it in enumerate(items):
+            if t_low in it.strip().lower():
+                chosen_idx = idx
+                break
+    if chosen_idx is None:
+        return None
+    send_message_timeout(ch, LB_SETCURSEL, chosen_idx, 0)
+    parent = int(win32gui.GetParent(ch) or dlg_hwnd)
+    send_message_timeout(parent, WM_COMMAND, (LBN_SELCHANGE << 16) | (ctrl_id & 0xFFFF), ch)
+    time.sleep(0.08)
+    return items[chosen_idx]
+
+
+def read_combobox_strings(dlg_hwnd: int, ctrl_id: int) -> list[str]:
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return []
+    u32, _ = _win32_dlls()
+    ok, cnt = send_message_timeout(ch, CB_GETCOUNT)
+    if not ok or cnt <= 0:
+        return []
+    items: list[str] = []
+    for idx in range(min(cnt, 500)):
+        ok_l, tlen = send_message_timeout(ch, CB_GETLBTEXTLEN, idx, 0)
+        if not ok_l or tlen < 0:
+            items.append("")
+            continue
+        buf = ctypes.create_unicode_buffer(tlen + 4)
+        u32.SendMessageW(ctypes.c_void_p(ch), CB_GETLBTEXT, idx, ctypes.byref(buf))
+        items.append(buf.value)
+    return items
+
+
+def select_combobox_string(dlg_hwnd: int, ctrl_id: int, target: str) -> str | None:
+    import win32gui
+
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return None
+    items = read_combobox_strings(dlg_hwnd, ctrl_id)
+    if not items:
+        return None
+    t_low = target.strip().lower()
+    chosen_idx: int | None = None
+    for idx, it in enumerate(items):
+        if it.strip().lower() == t_low:
+            chosen_idx = idx
+            break
+    if chosen_idx is None:
+        for idx, it in enumerate(items):
+            if t_low in it.strip().lower():
+                chosen_idx = idx
+                break
+    if chosen_idx is None:
+        return None
+    send_message_timeout(ch, CB_SETCURSEL, chosen_idx, 0)
+    parent = int(win32gui.GetParent(ch) or dlg_hwnd)
+    send_message_timeout(parent, WM_COMMAND, (CBN_SELCHANGE << 16) | (ctrl_id & 0xFFFF), ch)
+    time.sleep(0.08)
+    return items[chosen_idx]
+
+
+def set_sysipaddress32(dlg_hwnd: int, ctrl_id: int, ip_str: str) -> bool:
+    import socket
+    import struct
+
+    ch = find_dlg_item(dlg_hwnd, ctrl_id)
+    if not ch:
+        return False
+    try:
+        packed = struct.unpack(">I", socket.inet_aton(ip_str.strip()))[0]
+    except OSError:
+        return False
+    ok, _ = send_message_timeout(ch, IPM_SETADDRESS, 0, packed)
+    return ok
+
+
+def find_all_syslistviews(root_hwnd: int) -> list[int]:
+    if sys.platform != "win32" or not root_hwnd:
+        return []
+    import win32gui
+
+    lvs: list[int] = []
+
+    def _cb(ch: int, _: Any) -> None:
+        try:
+            if win32gui.IsWindowVisible(ch) and (win32gui.GetClassName(ch) or "") == "SysListView32":
+                lvs.append(ch)
+        except Exception:
+            pass
+
+    try:
+        win32gui.EnumChildWindows(root_hwnd, _cb, None)
+    except Exception:
+        pass
+    return lvs
 
 
 def read_syslistview32(listview_hwnd: int, max_rows: int = 2000) -> list[list[str]]:
@@ -328,23 +707,36 @@ class UIABackend(abc.ABC):
 
     @contextlib.contextmanager
     def modal_dialog_guard(self, main_handle: int, pid: int) -> Generator[None, None, None]:
-        """Ensure zero orphan #32770 modals remain open on error."""
+        """Ensure zero orphan #32770 modals remain open on return or error."""
         try:
             yield
-        except Exception:
-            for _ in range(5):
-                dlg = self.get_active_dialog(pid, main_handle)
-                if dlg is None or "instruction toolbox" in (dlg.title or "").lower():
+        finally:
+            for _ in range(6):
+                if self.is_window_enabled(main_handle):
+                    dlg = self.get_active_dialog(pid, main_handle)
+                    if dlg is None or dlg.class_name != "#32770":
+                        break
+                else:
+                    dlg = self.get_active_dialog(pid, main_handle)
+                    if dlg is None:
+                        break
+                if "instruction toolbox" in (dlg.title or "").lower():
                     break
                 try:
-                    self.close_window(dlg.handle)
+                    clicked_cancel = click_dlg_button_id(dlg.handle, 2)  # IDCANCEL
+                    if not clicked_cancel:
+                        clicked_cancel = click_dlg_button_id(dlg.handle, 1)  # IDOK
+                    if not clicked_cancel:
+                        clicked_cancel = click_any_push_button(dlg.handle, prefer_dismiss=True)
+                    time.sleep(0.12)
+                    if not clicked_cancel or not self.is_window_enabled(main_handle):
+                        self.close_window(dlg.handle)
                 except Exception:
                     try:
                         self.send_keys(dlg.handle, "{ESC}")
                     except Exception:
                         break
                 time.sleep(0.15)
-            raise
 
 
 class WindowsUIABackend(UIABackend):
@@ -484,12 +876,15 @@ class WindowsUIABackend(UIABackend):
         import win32gui
         import win32process
 
-        # Fast path: GW_ENABLEDPOPUP
+        main_enabled = bool(win32gui.IsWindowEnabled(main_handle))
+
+        # Fast path: GW_ENABLEDPOPUP (strictly enabled #32770 dialogs, never disabled parent dialogs or floating XTP/Afx panes)
         popup = int(win32gui.GetWindow(main_handle, GW_ENABLEDPOPUP) or 0)
-        if popup and popup != main_handle and win32gui.IsWindowVisible(popup):
+        if popup and popup != main_handle and win32gui.IsWindowVisible(popup) and win32gui.IsWindowEnabled(popup):
             cls = win32gui.GetClassName(popup) or ""
             title = win32gui.GetWindowText(popup) or ""
-            if cls not in TRANSIENT_CLASSES and "instruction toolbox" not in title.lower():
+            is_real_dlg = cls == "#32770" or (not main_enabled and not cls.startswith(("XTP", "Afx:")))
+            if is_real_dlg and cls not in TRANSIENT_CLASSES and "instruction toolbox" not in title.lower():
                 left, top, right, bottom = win32gui.GetWindowRect(popup)
                 if (right - left) > 20 and (bottom - top) > 20:
                     _, ppid = win32process.GetWindowThreadProcessId(popup)
@@ -516,12 +911,12 @@ class WindowsUIABackend(UIABackend):
             if wpid != pid and owner != main_handle:
                 return
             cls = win32gui.GetClassName(hwnd) or ""
-            if cls in TRANSIENT_CLASSES:
+            if cls in TRANSIENT_CLASSES or cls.startswith("XTP"):
                 return
             title = win32gui.GetWindowText(hwnd) or ""
             if "instruction toolbox" in title.lower():
                 return
-            if cls == "#32770" or (title and owner == main_handle):
+            if cls == "#32770" or (not main_enabled and title and owner == main_handle and not cls.startswith("Afx:")):
                 left, top, right, bottom = win32gui.GetWindowRect(hwnd)
                 if (right - left) > 20 and (bottom - top) > 20:
                     dialogs.append(
@@ -696,14 +1091,21 @@ class WindowsUIABackend(UIABackend):
 
     def read_output_pane(self, handle: int, *, auto_show: bool = True) -> dict[str, Any]:
         import win32gui
-        from pywinauto.application import Application
 
         found_lvs: list[int] = []
+        checkbox_texts: list[str] = []
 
         def _cb(ch: int, _: Any) -> None:
-            if win32gui.IsWindowVisible(ch) and (win32gui.GetClassName(ch) or "") == "SysListView32":
+            if not win32gui.IsWindowVisible(ch):
+                return
+            cls = win32gui.GetClassName(ch) or ""
+            if cls == "SysListView32":
                 if int(win32gui.GetDlgCtrlID(ch) or 0) == 6851 or "output" in (win32gui.GetWindowText(win32gui.GetParent(ch)) or "").lower():
                     found_lvs.append(ch)
+            elif cls == "Button":
+                txt = read_remote_window_text(ch).strip()
+                if txt and re.search(r"\d+\s+(error|warning|message)", txt, re.IGNORECASE):
+                    checkbox_texts.append(txt)
 
         try:
             win32gui.EnumChildWindows(handle, _cb, None)
@@ -715,25 +1117,18 @@ class WindowsUIABackend(UIABackend):
         err_cnt = sum(1 for ln in lines if re.search(r"\b(error|e\d{2,4})\b", ln, re.IGNORECASE) and not re.search(r"\b0\s+errors?\b", ln, re.IGNORECASE))
         warn_cnt = sum(1 for ln in lines if re.search(r"\b(warning|w\d{2,4})\b", ln, re.IGNORECASE) and not re.search(r"\b0\s+warnings?\b", ln, re.IGNORECASE))
 
-        # Check UIA filter checkboxes if present
-        try:
-            app = Application(backend="uia").connect(handle=handle)
-            root = app.window(handle=handle).wrapper_object()
-            for cb in root.descendants(control_type="CheckBox"):
-                nm = (cb.element_info.name or "").strip()
-                m = re.search(r"(\d+)\s+(error|warning|message)", nm, re.IGNORECASE)
-                if m:
-                    val = int(m.group(1))
-                    kind = m.group(2).lower()
-                    if kind == "error":
-                        err_cnt = val
-                    elif kind == "warning":
-                        warn_cnt = val
-        except Exception:
-            pass
+        for nm in checkbox_texts:
+            m = re.search(r"(\d+)\s+(error|warning|message)", nm, re.IGNORECASE)
+            if m:
+                val = int(m.group(1))
+                kind = m.group(2).lower()
+                if kind == "error":
+                    err_cnt = val
+                elif kind == "warning":
+                    warn_cnt = val
 
         return {
-            "pane_found": bool(found_lvs or lines),
+            "pane_found": bool(found_lvs or lines or checkbox_texts),
             "error_count": err_cnt,
             "warning_count": warn_cnt,
             "message_count": max(0, len(lines) - err_cnt - warn_cnt),
@@ -743,6 +1138,7 @@ class WindowsUIABackend(UIABackend):
 
     def read_status_bar(self, handle: int) -> list[str]:
         import win32gui
+        from pywinauto.application import Application
 
         texts: list[str] = []
 
@@ -757,6 +1153,30 @@ class WindowsUIABackend(UIABackend):
             win32gui.EnumChildWindows(handle, _cb, None)
         except Exception:
             pass
+
+        # Also inspect Codejock Online Bar button state (Read PLC / Write PLC enabled == online session!)
+        if win32gui.IsWindowEnabled(handle):
+            try:
+                app = Application(backend="uia").connect(handle=handle)
+                root = app.window(handle=handle).wrapper_object()
+                for ch in root.children():
+                    cname = ch.element_info.class_name or ""
+                    if cname == "XTPStatusBar":
+                        for sub in ch.children():
+                            sn = (sub.element_info.name or "").strip()
+                            if sn and sn not in texts:
+                                texts.append(sn)
+                    elif cname == "XTPDockBar" and (ch.element_info.name or "") == "xtpBarTop":
+                        for tb in ch.children():
+                            if (tb.element_info.name or "") == "Online Bar":
+                                for btn in tb.children():
+                                    bn = (btn.element_info.name or "").strip()
+                                    if bn in ("Read PLC", "Write PLC") and btn.is_enabled():
+                                        texts.append("ONLINE_SESSION")
+                                        break
+                                break
+            except Exception:
+                pass
         return texts
 
     def capture_screenshot_png(self, handle: int) -> bytes:
@@ -777,8 +1197,15 @@ class MockUIABackend(UIABackend):
     def __init__(self) -> None:
         self.commands_posted: list[tuple[int, int]] = []
         self.keys_sent: list[tuple[int, str]] = []
-        self.main_win = WindowInfo(pid=1001, handle=2001, title="Do-more Designer 2.11.2 - MockProj - [$Main]", class_name="Afx:Main")
+        self.main_win = WindowInfo(
+            pid=1001,
+            handle=2001,
+            title="Do-more Designer 2.11.2 - MockProj - [$Main]",
+            class_name="Afx:Main",
+            rect={"left": 0, "top": 0, "right": 1920, "bottom": 1080, "width": 1920, "height": 1080},
+        )
         self.sim_win: WindowInfo | None = None
+        self.status_bar_items: list[str] = ["Offline"]
 
     def is_available(self) -> bool:
         return True
@@ -829,7 +1256,7 @@ class MockUIABackend(UIABackend):
         return {"pane_found": True, "error_count": 0, "warning_count": 0, "message_count": 0, "rows": [], "lines": []}
 
     def read_status_bar(self, handle: int) -> list[str]:
-        return ["Online", "RUN", "MySim"]
+        return list(self.status_bar_items)
 
     def capture_screenshot_png(self, handle: int) -> bytes:
         return b"\x89PNG\r\n\x1a\n"

@@ -1,7 +1,7 @@
-"""FastMCP Server for AutomationDirect Do-more Designer 2.11.2 & BRX PLC Family.
+"""FastMCP Server for AutomationDirect Do-more Designer 2.11.2 & BRX PLC Family (V5.1).
 
 Registers:
-  - 92 MCP Tools across Domains 1-14
+  - 92 MCP Tools across Domains 1-14 (all <= 38 chars so mcp_domore-designer-brx_<name> <= 64)
   - 7 Read-Only MCP Resources (domore://...)
   - 4 Guided MCP Prompts
   - Core Agent Operating Rules (instructions.md)
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -28,9 +29,13 @@ from .dmd_csv_profiles import (
     parse_element_doc_csv,
 )
 from .dmd_export_ast import (
+    UDT_IDENT_RE,
     build_axscript_sequence,
     build_print_or_json_script,
+    format_udt_block_lines,
+    normalize_udt_field_type,
     parse_project_export,
+    parse_udt_config_blocks,
     patch_project_export,
     search_and_xref_ast,
 )
@@ -129,8 +134,13 @@ def dmd_manage_ini_and_global_options(
 ) -> dict[str, Any]:
     """[04] Read/write VirtualStore-aware DmDesigner2_11.INI and global IDE options."""
     return _ctrl.manage_ini_and_global_options(
-        action, section=section, key=key, value=value,
-        auto_export_project=auto_export_project, auto_export_cmore=auto_export_cmore, autosave_count=autosave_count,
+        action,
+        section=section,
+        key=key,
+        value=value,
+        auto_export_project=auto_export_project,
+        auto_export_cmore=auto_export_cmore,
+        autosave_count=autosave_count,
     )
 
 
@@ -181,7 +191,7 @@ def dmd_create_project(
     save_dir: str | None = None,
     comm_link: str | None = None,
 ) -> dict[str, Any]:
-    """[08] Create a new offline or online Do-more BRX project."""
+    """[08] Create a new offline or online Do-more BRX project (persisting .dmd to disk when save_dir is given)."""
     return _ctrl.create_project(mode=mode, cpu_model=cpu_model, project_name=project_name, save_dir=save_dir, comm_link=comm_link)
 
 
@@ -199,7 +209,7 @@ def dmd_open_save_close_project(
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_project_metadata_and_options(
+def dmd_configure_project_options(
     exclude_nicknames_from_plc: bool | None = None,
     title_fields: dict[str, Any] | None = None,
     project_notes: str | None = None,
@@ -207,11 +217,13 @@ def dmd_configure_project_metadata_and_options(
     save_as_default_options: bool = False,
 ) -> dict[str, Any]:
     """[10] Configure 2.11 Project Options (IDD=9266), Title Page, and Project Notes with Rule W83 checks."""
-    warnings = ["Rule W83: Excluding nicknames from PLC disables nickname resolution for REST API, BX-P-OPCUA, and BX-P-SPARK."] if exclude_nicknames_from_plc else []
-    res = _ctrl.dispatch_ide_command("project_options", 37473, details={"exclude_nicknames_from_plc": exclude_nicknames_from_plc, "save_as_default_options": save_as_default_options})
-    res["options"] = {"exclude_nicknames_from_plc": exclude_nicknames_from_plc, "title_fields": title_fields, "project_notes": project_notes, "attach_doc_path": attach_doc_path}
-    res["warnings"] = warnings
-    return res
+    return _ctrl.configure_project_options(
+        exclude_nicknames_from_plc=exclude_nicknames_from_plc,
+        title_fields=title_fields,
+        project_notes=project_notes,
+        attach_doc_path=attach_doc_path,
+        save_as_default_options=save_as_default_options,
+    )
 
 
 @mcp.tool()
@@ -247,12 +259,14 @@ def dmd_migrate_or_compare_projects(
     target_cpu: str = "BX-DM1E-36ED23",
     compare_memory_images: bool = False,
 ) -> dict[str, Any]:
-    """[13] Compare two projects (CSMainDm / ID=37061) or migrate DirectSOFT projects (ID=37402)."""
-    cmd = "migrate_directsoft" if mode == "migrate_directsoft" else "compare_programs"
-    fid = 37402 if mode == "migrate_directsoft" else 37061
-    res = _ctrl.dispatch_ide_command(cmd, fid, details={"mode": mode, "source_path": source_path, "target_path": target_path, "target_cpu": target_cpu, "compare_memory_images": compare_memory_images})
-    res.update({"mode": mode, "differences_summary": "", "diff_items": [], "output_project_path": target_path})
-    return res
+    """[13] Compare two projects (MXPRJ/AST diff + ID=37061) or migrate DirectSOFT projects (ID=37402)."""
+    return _ctrl.migrate_or_compare_projects(
+        mode,
+        source_path,
+        target_path=target_path,
+        target_cpu=target_cpu,
+        compare_memory_images=compare_memory_images,
+    )
 
 
 # ===========================================================================
@@ -262,7 +276,7 @@ def dmd_migrate_or_compare_projects(
 @mcp.tool()
 @_safe_tool
 def dmd_inspect_memory_configuration(export_txt_path: str | None = None, include_builtin_blocks: bool = True) -> dict[str, Any]:
-    """[14] Inspect UDT definitions, Memory Blocks, and Heap Items from _EXPORT_DMD.txt or Memory Config."""
+    """[14] Inspect UDT definitions, Memory Blocks, and Heap Items from _EXPORT_DMD.txt or live Memory Config (IDD=20212)."""
     if export_txt_path and Path(export_txt_path).is_file():
         ast = parse_project_export(Path(export_txt_path).read_text(encoding="utf-8", errors="replace"))
         mem_lines = ast.sections.get("MEM_CONFIG").lines if "MEM_CONFIG" in ast.sections else []
@@ -272,8 +286,19 @@ def dmd_inspect_memory_configuration(export_txt_path: str | None = None, include
             p = ln.strip().split()
             if len(p) >= 4:
                 (heaps if p[3] == "0" else blocks).append({"name": p[0], "data_type": p[1], "radix": p[2], "count": int(p[3]) if p[3].isdigit() else p[3]})
-        return {"ok": True, "ram_used_bytes": None, "ram_max_bytes": None, "data_blocks": blocks, "heap_items": heaps, "udt_definitions": udt_lines, "built_in_structs": list(get_system_nicknames_kb().get("builtin_structures", {}).keys()) if include_builtin_blocks else []}
-    return _ctrl.dispatch_ide_command("memory_configuration", 37188)
+            elif len(p) == 3 and p[2] == "0":
+                heaps.append({"name": p[0], "data_type": p[1], "radix": "", "count": 0})
+        return {
+            "ok": True,
+            "ram_used_bytes": None,
+            "ram_max_bytes": None,
+            "data_blocks": blocks,
+            "heap_items": heaps,
+            "udt_definitions": parse_udt_config_blocks(udt_lines),
+            "udt_raw_lines": udt_lines,
+            "built_in_structs": list(get_system_nicknames_kb().get("builtin_structures", {}).keys()) if include_builtin_blocks else [],
+        }
+    return _ctrl.inspect_memory_configuration_ui(include_builtin_blocks=include_builtin_blocks)
 
 
 @mcp.tool()
@@ -283,13 +308,86 @@ def dmd_manage_udt_schemas(
     udt_name: str,
     fields: list[dict[str, Any]] | None = None,
     apply_via_import: bool = True,
+    export_txt_path: str | None = None,
 ) -> dict[str, Any]:
-    """[15] Create, edit, delete, or inspect layout of User Data Types (enforcing 1-level nesting)."""
+    """[15] Create, edit, delete, or inspect User Data Types using strict 6-column PrgExtDm.dll UDT_CONFIG grammar."""
+    act = action.strip().lower()
+    uname = udt_name.strip()
     builtins = set(get_system_nicknames_kb().get("builtin_structures", {}).keys())
-    if udt_name.upper() in builtins:
-        return {"ok": False, "error": f"UDT name '{udt_name}' collides with a Built-In Structure."}
-    dwords = max(1, len(fields or []))
-    return {"ok": True, "udt_name": udt_name, "total_dwords": dwords, "field_layout": fields or [], "nestable": True, "deep": False, "action": action, "apply_via_import": apply_via_import}
+    if uname.upper() in builtins:
+        return {"ok": False, "error": f"UDT name '{uname}' collides with a Built-In Structure."}
+    if not UDT_IDENT_RE.match(uname):
+        return {"ok": False, "error": f"UDT name '{uname}' is invalid (must be 1..16 chars, letters/digits/underscore, cannot start with digit)."}
+
+    norm_fields: list[dict[str, Any]] = []
+    has_nested = False
+    for fld in fields or []:
+        fn = str(fld.get("name", "")).strip()
+        if not UDT_IDENT_RE.match(fn):
+            return {"ok": False, "error": f"UDT field name '{fn}' is invalid (must be 1..16 chars, letters/digits/underscore, cannot start with digit)."}
+        dt = normalize_udt_field_type(str(fld.get("data_type", "SDWORD")), fld.get("string_max_len"))
+        if dt.upper() not in {"BIT", "UBYTE", "SBYTE", "UWORD", "SWORD", "SDWORD", "REAL"}:
+            has_nested = True
+        norm_fields.append({**fld, "name": fn, "data_type": dt})
+
+    udt_spec = {"name": uname, "fields": norm_fields}
+    rendered_lines = format_udt_block_lines(udt_spec) if norm_fields else []
+    dwords = max(1, len(norm_fields))
+
+    applied_to_file: str | None = None
+    imported_to_designer = False
+    import_result: dict[str, Any] | None = None
+
+    if apply_via_import and act in ("create", "edit", "upsert", "delete"):
+        if act in ("create", "edit", "upsert") and not norm_fields:
+            return {"ok": False, "error": f"fields list is required when action='{act}'"}
+
+        target_txt: Path
+        designer_open = _ctrl.find_designer_window() is not None
+        if export_txt_path:
+            target_txt = Path(export_txt_path).resolve()
+            if not target_txt.is_file():
+                return {"ok": False, "error": f"export_txt_path not found: {target_txt}"}
+            _safety.backup_file(target_txt, reason="pre_udt_patch")
+        else:
+            if not designer_open:
+                return {"ok": False, "error": "DmDesigner.exe is not running and no export_txt_path was provided for apply_via_import=True."}
+            target_txt = Path(_cfg.public_docs_dir) / "Temp" / "mcp_udt_schema_patch.txt"
+            exp_res = _ctrl.export_project(output_path=str(target_txt))
+            if not exp_res.get("ok"):
+                return exp_res
+
+        patch_res = patch_project_export(
+            str(target_txt),
+            str(target_txt),
+            add_udts=[udt_spec] if act != "delete" else None,
+            delete_udts=[uname] if act == "delete" else None,
+        )
+        val = validate_mnemonics(str(target_txt), is_file_path=True)
+        if not patch_res.get("ok") or not val.get("ok"):
+            return {"ok": False, "error": "UDT_CONFIG validation failed", "validation_errors": val.get("errors", [])}
+        applied_to_file = str(target_txt)
+
+        if designer_open:
+            import_result = _ctrl.import_project(str(target_txt), save_dmd_path=_ctrl._active_project_path)
+            imported_to_designer = bool(import_result.get("ok"))
+            if not imported_to_designer:
+                return {"ok": False, "error": "Designer import failed after UDT patch", "import_result": import_result}
+
+    return {
+        "ok": True,
+        "action": act,
+        "udt_name": uname,
+        "total_dwords": dwords,
+        "field_layout": norm_fields,
+        "udt_config_lines": rendered_lines,
+        "nestable": not has_nested,
+        "deep": has_nested,
+        "apply_via_import": apply_via_import,
+        "export_txt_path": applied_to_file,
+        "imported_to_designer": imported_to_designer,
+        "import_result": import_result,
+    }
 
 
 @mcp.tool()
@@ -303,8 +401,16 @@ def dmd_manage_data_blocks_and_heap_items(
     retentive: bool = True,
     radix: str = "decimal",
 ) -> dict[str, Any]:
-    """[16] Create, resize, or delete Memory Data Blocks and Heap Items."""
-    return _ctrl.dispatch_ide_command("create_data_block", 36912, details={"action": action, "name": name, "data_type": data_type, "size": size, "string_max_len": string_max_len, "retentive": retentive, "radix": radix})
+    """[16] Create, resize, or inspect Memory Data Blocks (IDD=9001) and Heap Items."""
+    return _ctrl.manage_data_blocks_and_heap_items(
+        action,
+        name=name,
+        data_type=data_type,
+        size=size,
+        string_max_len=string_max_len,
+        retentive=retentive,
+        radix=radix,
+    )
 
 
 @mcp.tool()
@@ -318,7 +424,14 @@ def dmd_manage_memory_image_regions(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[17] Manage Memory Image Manager regions (ID=37187 / IDD=8767) with W088 safety."""
-    return _ctrl.dispatch_ide_command("memory_image_manager", 37187, is_live_plc_action=(action == "write_to_plc"), confirm_live_plc=confirm_live_plc, details={"action": action, "block_name": block_name, "start_index": start_index, "count": count, "csv_path": csv_path})
+    return _ctrl.manage_memory_image_regions(
+        action,
+        block_name=block_name,
+        start_index=start_index,
+        count=count,
+        csv_path=csv_path,
+        confirm_live_plc=confirm_live_plc,
+    )
 
 
 @mcp.tool()
@@ -341,9 +454,8 @@ def dmd_import_export_plc_memory_data(
     ranges: list[dict[str, Any]] | None = None,
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
-    """[19] Import (ID=37401) or Export (ID=37400) live PLC Memory Data CSV."""
-    is_imp = action.strip().lower() == "import"
-    return _ctrl.dispatch_ide_command("import_memory_data" if is_imp else "export_memory_data", 37401 if is_imp else 37400, is_live_plc_action=is_imp, confirm_live_plc=confirm_live_plc, details={"action": action, "csv_path": csv_path, "ranges": ranges})
+    """[19] Import (ID=37401 / IDD=20809) or Export (ID=37400 / IDD=20808) live PLC Memory Data CSV."""
+    return _ctrl.import_export_plc_memory_data(action, csv_path, ranges=ranges, confirm_live_plc=confirm_live_plc)
 
 
 # ===========================================================================
@@ -371,7 +483,16 @@ def dmd_configure_cpu_general(
     retentive_ranges: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """[21] Configure BRX CPU general settings (watchdog, TimeSync/SNTP, TLS time slice, retentive ranges)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"watchdog_ms": watchdog_ms, "timesync_mode": timesync_mode, "sntp_server": sntp_server, "tls_timeslice_us": tls_timeslice_us, "retentive_ranges": retentive_ranges})
+    return _ctrl.drive_system_config(
+        "cpu_general",
+        settings={
+            "watchdog_ms": watchdog_ms,
+            "timesync_mode": timesync_mode,
+            "sntp_server": sntp_server,
+            "tls_timeslice_us": tls_timeslice_us,
+            "retentive_ranges": retentive_ranges,
+        },
+    )
 
 
 @mcp.tool()
@@ -388,7 +509,17 @@ def dmd_configure_brx_pom(
 ) -> dict[str, Any]:
     """[22] Configure BRX POM (BX-P-OPCUA, BX-P-SPARK, BX-P-ECOMEX, BX-P-ECOMLT, BX-P-SER, BX-P-USB-B/C)."""
     warnings = _ctrl.validate_ip_settings(ip_address, subnet_mask, gateway)
-    res = _ctrl.dispatch_ide_command("system_configuration", 37162, details={"pom_type": pom_type, "ip_mode": ip_mode, "ip_address": ip_address, "opcua_config": opcua_config, "sparkplug_config": sparkplug_config, "serial_config": serial_config})
+    res = _ctrl.drive_system_config(
+        "pom",
+        settings={
+            "pom_type": pom_type,
+            "ip_mode": ip_mode,
+            "ip_address": ip_address,
+            "opcua_config": opcua_config,
+            "sparkplug_config": sparkplug_config,
+            "serial_config": serial_config,
+        },
+    )
     res.update({"pom_type": pom_type, "warnings": warnings})
     return res
 
@@ -406,8 +537,18 @@ def dmd_configure_local_io_master_and_rack(
     """[23] Configure BRX Local I/O Master and add/remove expansion modules using verified Menu 15748 IDs."""
     hw = get_hardware_kb().get("models", {})
     cmd_id = hw.get((module_part or "").upper(), {}).get("add_module_cmd_id")
-    res = _ctrl.dispatch_ide_command("system_configuration", 37162, details={"action": action, "master_mode": master_mode, "slot": slot, "module_part": module_part, "add_module_cmd_id": cmd_id, "optional": optional, "config_name": config_name})
-    return res
+    return _ctrl.drive_system_config(
+        "local_io",
+        settings={
+            "action": action,
+            "master_mode": master_mode,
+            "slot": slot,
+            "module_part": module_part,
+            "add_module_cmd_id": cmd_id,
+            "optional": optional,
+            "config_name": config_name,
+        },
+    )
 
 
 @mcp.tool()
@@ -421,12 +562,15 @@ def dmd_configure_io_address_mappings(
     """[24] Compute exact BRX X/Y/WX/WY/RX/RY I/O mappings (36-pt X24 & 12-pt 16-bit stride) or configure IDD=20210."""
     if mode.strip().lower() == "compute":
         return compute_brx_io_mappings(cpu_model or "BX-DM1E-36ED23", rack_modules, manual_overrides)
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"mode": mode, "cpu_model": cpu_model, "rack_modules": rack_modules, "manual_overrides": manual_overrides})
+    return _ctrl.drive_system_config(
+        "io_mappings",
+        settings={"mode": mode, "cpu_model": cpu_model, "rack_modules": rack_modules, "manual_overrides": manual_overrides},
+    )
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_analog_and_temperature_channels(
+def dmd_configure_analog_and_temp(
     target: str,
     slot: int | None = None,
     channels: list[dict[str, Any]] | None = None,
@@ -434,14 +578,17 @@ def dmd_configure_analog_and_temperature_channels(
     ac_rejection: str | None = None,
 ) -> dict[str, Any]:
     """[25] Configure BRX onboard or expansion analog & universal temperature (BX-xxUT) channels."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"target": target, "slot": slot, "channels": channels or [], "temp_scale": temp_scale, "ac_rejection": ac_rejection})
+    return _ctrl.drive_system_config(
+        "analog_temp",
+        settings={"target": target, "slot": slot, "channels": channels or [], "temp_scale": temp_scale, "ac_rejection": ac_rejection},
+    )
 
 
 @mcp.tool()
 @_safe_tool
 def dmd_configure_specialty_io_modules(module_type: str, slot: int | None = None, settings: dict[str, Any] | None = None) -> dict[str, Any]:
     """[26] Configure specialty BRX I/O modules (BX-16TD2W diagnostics, SPI Port, CTRIO2)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"module_type": module_type, "slot": slot, "settings": settings or {}})
+    return _ctrl.drive_system_config("specialty_io", settings={"module_type": module_type, "slot": slot, "settings": settings or {}})
 
 
 # ===========================================================================
@@ -452,7 +599,7 @@ def dmd_configure_specialty_io_modules(module_type: str, slot: int | None = None
 @_safe_tool
 def dmd_configure_discrete_input_filters(target: str, slot: int | None = None, filters: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """[27] Configure BRX onboard or BX-HSIO discrete input response filters (13.33ns base clock)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"target": target, "slot": slot, "filters": filters or []})
+    return _ctrl.drive_system_config("input_filters", settings={"target": target, "slot": slot, "filters": filters or []})
 
 
 @mcp.tool()
@@ -468,7 +615,19 @@ def dmd_configure_hsio_input_functions(
     scaling: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """[28] Configure BRX High-Speed I/O Input Functions (Counter, Edge Timer, Dual-Edge Timer, Pulse Catch)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"target": target, "slot": slot, "function_index": function_index, "func_type": func_type, "device_name": device_name, "input_pins": input_pins, "reset_config": reset_config, "scaling": scaling})
+    return _ctrl.drive_system_config(
+        "hsio_functions",
+        settings={
+            "target": target,
+            "slot": slot,
+            "function_index": function_index,
+            "func_type": func_type,
+            "device_name": device_name,
+            "input_pins": input_pins,
+            "reset_config": reset_config,
+            "scaling": scaling,
+        },
+    )
 
 
 @mcp.tool()
@@ -485,7 +644,20 @@ def dmd_configure_motion_axes(
     limits: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """[29] Configure BRX onboard or BX-HSIO Motion Axes (IDD=21086)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"target": target, "slot": slot, "axis_index": axis_index, "axis_name": axis_name, "mode": mode, "pulse_mode": pulse_mode, "encoder_feedback": encoder_feedback, "encoder_source": encoder_source, "limits": limits})
+    return _ctrl.drive_system_config(
+        "motion_axes",
+        settings={
+            "target": target,
+            "slot": slot,
+            "axis_index": axis_index,
+            "axis_name": axis_name,
+            "mode": mode,
+            "pulse_mode": pulse_mode,
+            "encoder_feedback": encoder_feedback,
+            "encoder_source": encoder_source,
+            "limits": limits,
+        },
+    )
 
 
 @mcp.tool()
@@ -499,12 +671,15 @@ def dmd_configure_pwm_outputs(
     output_pin: str | None = None,
 ) -> dict[str, Any]:
     """[30] Configure BRX PWM Output channels (IDD=20834)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"target": target, "slot": slot, "channel_index": channel_index, "device_name": device_name, "enabled": enabled, "output_pin": output_pin})
+    return _ctrl.drive_system_config(
+        "pwm",
+        settings={"target": target, "slot": slot, "channel_index": channel_index, "device_name": device_name, "enabled": enabled, "output_pin": output_pin},
+    )
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_table_driven_outputs_and_camming(
+def dmd_configure_tdo_and_camming(
     table_type: str,
     name: str,
     source_register: str | None = None,
@@ -513,14 +688,19 @@ def dmd_configure_table_driven_outputs_and_camming(
     entries: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """[31] Configure TDO Preset (37232), TDO PLS (37231), or AXCAM (37230) tables."""
-    cmd_map = {"axcam": ("axis_cam_table", 37230), "tdo_pls": ("tdo_pls_table", 37231), "tdo_preset": ("tdo_preset_table", 37232)}
-    cname, cid = cmd_map.get(table_type.lower(), ("system_configuration", 37162))
-    return _ctrl.dispatch_ide_command(cname, cid, details={"table_type": table_type, "name": name, "source_register": source_register, "use_scaling": use_scaling, "default_output_state": default_output_state, "entry_count": len(entries or [])})
+    return _ctrl.configure_tdo_and_camming(
+        table_type,
+        name,
+        source_register=source_register,
+        use_scaling=use_scaling,
+        default_output_state=default_output_state,
+        entries=entries,
+    )
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_hardware_interrupt_triggers(
+def dmd_configure_hw_interrupt_triggers(
     trigger_type: str,
     index: int,
     enabled: bool = True,
@@ -531,8 +711,21 @@ def dmd_configure_hardware_interrupt_triggers(
     match_source: str | None = None,
     match_value: int | None = None,
 ) -> dict[str, Any]:
-    """[32] Configure BRX Hardware Interrupt Triggers (Input Events 1-4, HW Timers 1-3, Match Registers)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"trigger_type": trigger_type, "index": index, "enabled": enabled, "isr_block_name": isr_block_name, "event_expression": event_expression, "timer_mode": timer_mode, "timer_duration_us": timer_duration_us, "match_source": match_source, "match_value": match_value})
+    """[32] Configure BRX Hardware Interrupt Triggers (Input Events 1-4, HW Timers 1-4, Match Registers)."""
+    return _ctrl.drive_system_config(
+        "hw_interrupts",
+        settings={
+            "trigger_type": trigger_type,
+            "index": index,
+            "enabled": enabled,
+            "isr_block_name": isr_block_name,
+            "event_expression": event_expression,
+            "timer_mode": timer_mode,
+            "timer_duration_us": timer_duration_us,
+            "match_source": match_source,
+            "match_value": match_value,
+        },
+    )
 
 
 @mcp.tool()
@@ -562,7 +755,22 @@ def dmd_configure_serial_ports(
     station_address: int = 1,
 ) -> dict[str, Any]:
     """[34] Configure @IntSerial, BX-P-SER POM, or BX-SERIO / -2 / -4 serial ports."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"target": target, "slot": slot, "port": port, "protocol": protocol, "baud": baud, "data_bits": data_bits, "parity": parity, "stop_bits": stop_bits, "physical": physical, "device_name": device_name, "station_address": station_address})
+    return _ctrl.drive_system_config(
+        "serial_ports",
+        settings={
+            "target": target,
+            "slot": slot,
+            "port": port,
+            "protocol": protocol,
+            "baud": baud,
+            "data_bits": data_bits,
+            "parity": parity,
+            "stop_bits": stop_bits,
+            "physical": physical,
+            "device_name": device_name,
+            "station_address": station_address,
+        },
+    )
 
 
 @mcp.tool()
@@ -575,8 +783,11 @@ def dmd_configure_ethernet_io_master(
     ip_address: str | None = None,
     poll_rate_ms: int = 10,
 ) -> dict[str, Any]:
-    """[35] Configure Ethernet I/O Master and remote BX-DMIO / BX-EBC100 slaves."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"action": action, "adapter": adapter, "slave_name": slave_name, "slave_type": slave_type, "ip_address": ip_address, "poll_rate_ms": poll_rate_ms})
+    """[35] Configure Ethernet I/O Master and remote BX-DMIO / BX-EBC100 slaves (IDD=20341)."""
+    return _ctrl.drive_system_config(
+        "ethernet_io_master",
+        settings={"action": action, "adapter": adapter, "slave_name": slave_name, "slave_type": slave_type, "ip_address": ip_address, "poll_rate_ms": poll_rate_ms},
+    )
 
 
 @mcp.tool()
@@ -599,8 +810,21 @@ def dmd_configure_ethernet_ip_scanner(
     o2t_element: str | None = None,
     generate_udt_field_names: bool = True,
 ) -> dict[str, Any]:
-    """[37] Configure Do-more 2.11 EtherNet/IP Scanner (up to 32 adapters, 504-byte assemblies)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"action": action, "adapter_name": adapter_name, "ip_address": ip_address, "eds_file": eds_file, "connection_name": connection_name, "rpi_ms": rpi_ms, "t2o_element": t2o_element, "o2t_element": o2t_element, "generate_udt_field_names": generate_udt_field_names})
+    """[37] Configure Do-more 2.11 EtherNet/IP Scanner (IDD=21450, up to 32 adapters, 504-byte assemblies)."""
+    return _ctrl.drive_system_config(
+        "eip_scanner",
+        settings={
+            "action": action,
+            "adapter_name": adapter_name,
+            "ip_address": ip_address,
+            "eds_file": eds_file,
+            "connection_name": connection_name,
+            "rpi_ms": rpi_ms,
+            "t2o_element": t2o_element,
+            "o2t_element": o2t_element,
+            "generate_udt_field_names": generate_udt_field_names,
+        },
+    )
 
 
 @mcp.tool()
@@ -614,7 +838,17 @@ def dmd_configure_ethernet_ip_adapter(
     export_brx_eds_path: str | None = None,
 ) -> dict[str, Any]:
     """[38] Configure BRX EtherNet/IP Server/Adapter (IDD=20823)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"enabled": enabled, "max_sessions": max_sessions, "port": port, "inactivity_timeout_s": inactivity_timeout_s, "blocks": blocks or [], "export_brx_eds_path": export_brx_eds_path})
+    return _ctrl.drive_system_config(
+        "eip_adapter",
+        settings={
+            "enabled": enabled,
+            "max_sessions": max_sessions,
+            "port": port,
+            "inactivity_timeout_s": inactivity_timeout_s,
+            "blocks": blocks or [],
+            "export_brx_eds_path": export_brx_eds_path,
+        },
+    )
 
 
 @mcp.tool()
@@ -638,12 +872,25 @@ def dmd_configure_modbus_io_scanner(
     register_maps: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """[40] Configure Do-more Modbus I/O Scanner (IDD=21444 / 20853)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"action": action, "device_name": device_name, "profile_name": profile_name, "client_device": client_device, "ip_address": ip_address, "unit_id": unit_id, "read_interval_ms": read_interval_ms, "write_interval_ms": write_interval_ms, "register_maps": register_maps})
+    return _ctrl.drive_system_config(
+        "modbus_scanner",
+        settings={
+            "action": action,
+            "device_name": device_name,
+            "profile_name": profile_name,
+            "client_device": client_device,
+            "ip_address": ip_address,
+            "unit_id": unit_id,
+            "read_interval_ms": read_interval_ms,
+            "write_interval_ms": write_interval_ms,
+            "register_maps": register_maps,
+        },
+    )
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_modbus_tcp_and_peerlink_servers(
+def dmd_configure_modbus_and_peerlink(
     modbus_server_enabled: bool | None = None,
     modbus_port: int = 502,
     modbus_max_sessions: int = 16,
@@ -653,7 +900,18 @@ def dmd_configure_modbus_tcp_and_peerlink_servers(
     dmpp_retries: int | None = None,
 ) -> dict[str, Any]:
     """[41] Configure Modbus/TCP Server (IDD=21439) and DMPP RX/WX Peerlink settings (IDD=21081)."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"modbus_server_enabled": modbus_server_enabled, "modbus_port": modbus_port, "modbus_max_sessions": modbus_max_sessions, "modbus_timeout_s": modbus_timeout_s, "dmpp_ack_timeout_ms": dmpp_ack_timeout_ms, "dmpp_cmd_timeout_ms": dmpp_cmd_timeout_ms, "dmpp_retries": dmpp_retries})
+    return _ctrl.drive_system_config(
+        "modbus_peerlink",
+        settings={
+            "modbus_server_enabled": modbus_server_enabled,
+            "modbus_port": modbus_port,
+            "modbus_max_sessions": modbus_max_sessions,
+            "modbus_timeout_s": modbus_timeout_s,
+            "dmpp_ack_timeout_ms": dmpp_ack_timeout_ms,
+            "dmpp_cmd_timeout_ms": dmpp_cmd_timeout_ms,
+            "dmpp_retries": dmpp_retries,
+        },
+    )
 
 
 @mcp.tool()
@@ -663,7 +921,12 @@ def dmd_configure_comm_devices(action: str, device_type: str, device_name: str, 
     clean_name = device_name.lstrip("@")
     if len(clean_name) > 15 or (clean_name and clean_name[0].isdigit()):
         return {"ok": False, "error": f"Invalid Do-more device name '{device_name}' (max 15 chars after '@', cannot start with digit)."}
-    return _ctrl.dispatch_ide_command("device_configuration", 40543, details={"action": action, "device_type": device_type, "device_name": f"@{clean_name}", "config": config})
+    return _ctrl.drive_system_config(
+        "comm_devices",
+        open_cmd_name="device_configuration",
+        open_cmd_id=40543,
+        settings={"action": action, "device_type": device_type, "device_name": f"@{clean_name}", "config": config},
+    )
 
 
 # ===========================================================================
@@ -688,20 +951,43 @@ def dmd_configure_ip_and_web_rest_server(
     errs = _ctrl.validate_ip_settings(ip_address, subnet_mask, gateway)
     if errs:
         return {"ok": False, "error": "; ".join(errs)}
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"ip_mode": ip_mode, "ip_address": ip_address, "subnet_mask": subnet_mask, "gateway": gateway, "dns_server": dns_server, "http_enabled": http_enabled, "http_port": http_port, "http_max_sessions": http_max_sessions, "enable_rest_api": enable_rest_api, "enable_user_http_headers": enable_user_http_headers})
+    return _ctrl.drive_system_config(
+        "ip_http_rest",
+        settings={
+            "ip_mode": ip_mode,
+            "ip_address": ip_address,
+            "subnet_mask": subnet_mask,
+            "gateway": gateway,
+            "dns_server": dns_server,
+            "http_enabled": http_enabled,
+            "http_port": http_port,
+            "http_max_sessions": http_max_sessions,
+            "enable_rest_api": enable_rest_api,
+            "enable_user_http_headers": enable_user_http_headers,
+        },
+    )
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_ethernet_security_and_whitelists(
+def dmd_configure_eth_security_whitelists(
     primary_domore_policy: str | None = None,
     ecomex_domore_policy: str | None = None,
     disabled_protocols: list[str] | None = None,
     whitelist_service: str | None = None,
     whitelist_entries: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """[44] Configure 2.10.2+ Encrypted Do-more Protocol ($EthSecrtyPolicy DST73) and IP Whitelists."""
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"primary_domore_policy": primary_domore_policy, "ecomex_domore_policy": ecomex_domore_policy, "disabled_protocols": disabled_protocols, "whitelist_service": whitelist_service, "whitelist_entries": whitelist_entries})
+    """[44] Configure 2.10.2+ Encrypted Do-more Protocol ($EthSecrtyPolicy DST73, IDD=20877) and IP Whitelists (IDD=20848)."""
+    return _ctrl.drive_system_config(
+        "eth_security",
+        settings={
+            "primary_domore_policy": primary_domore_policy,
+            "ecomex_domore_policy": ecomex_domore_policy,
+            "disabled_protocols": disabled_protocols,
+            "whitelist_service": whitelist_service,
+            "whitelist_entries": whitelist_entries,
+        },
+    )
 
 
 @mcp.tool()
@@ -720,8 +1006,29 @@ def dmd_manage_tls_certificates(
         from cryptography import x509
 
         cert = x509.load_pem_x509_certificate(Path(cert_path).read_bytes())
-        return {"ok": True, "action": action, "cert_summary": {"subject": cert.subject.rfc4514_string(), "issuer": cert.issuer.rfc4514_string(), "not_before": str(cert.not_valid_before_utc), "not_after": str(cert.not_valid_after_utc)}, "output_files": [cert_path]}
-    return _ctrl.dispatch_ide_command("system_configuration", 37162, details={"action": action, "server_name": server_name, "application_uri": application_uri, "endpoint_ips": endpoint_ips, "lifetime_years": lifetime_years, "cert_path": cert_path, "remote_host": remote_host})
+        return {
+            "ok": True,
+            "action": action,
+            "cert_summary": {
+                "subject": cert.subject.rfc4514_string(),
+                "issuer": cert.issuer.rfc4514_string(),
+                "not_before": str(cert.not_valid_before_utc),
+                "not_after": str(cert.not_valid_after_utc),
+            },
+            "output_files": [cert_path],
+        }
+    return _ctrl.drive_system_config(
+        "tls_certs",
+        settings={
+            "action": action,
+            "server_name": server_name,
+            "application_uri": application_uri,
+            "endpoint_ips": endpoint_ips,
+            "lifetime_years": lifetime_years,
+            "cert_path": cert_path,
+            "remote_host": remote_host,
+        },
+    )
 
 
 @mcp.tool()
@@ -734,7 +1041,13 @@ def dmd_configure_plc_users_and_passwords(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[46] Configure BRX PLC Users & Passwords (ID=37011 / IDD=20262); passwords are redacted from audit logs."""
-    return _ctrl.dispatch_ide_command("plc_password", 37011, is_live_plc_action=(action in ("add_user", "edit_user", "delete_user")), confirm_live_plc=confirm_live_plc, details={"action": action, "username": username, "password": password, "privileges": privileges or ["RD", "WD", "RP", "WP", "CFG"]})
+    return _ctrl.configure_plc_users_and_passwords(
+        action,
+        username=username,
+        password=password,
+        privileges=privileges,
+        confirm_live_plc=confirm_live_plc,
+    )
 
 
 @mcp.tool()
@@ -747,7 +1060,13 @@ def dmd_configure_code_block_protection(
     new_password: str | None = None,
 ) -> dict[str, Any]:
     """[47] Configure Code-Block protection level (warns that locked blocks are never exported to _EXPORT_DMD.txt)."""
-    return {"ok": True, "block_name": block_name, "protection_level": protection_level, "action": action, "warning": "Locked code-blocks are excluded from _EXPORT_DMD.txt exports."}
+    return _ctrl.configure_code_block_protection(
+        block_name,
+        action,
+        protection_level=protection_level,
+        password=password,
+        new_password=new_password,
+    )
 
 
 # ===========================================================================
@@ -771,13 +1090,15 @@ def dmd_parse_project_export(export_txt_path: str, include_rungs: bool = True, c
     ast = parse_project_export(p.read_text(encoding="utf-8", errors="replace"))
     filt = {b.lower() for b in code_block_filter} if code_block_filter else None
     blocks = [b.to_dict(include_rungs=include_rungs) for b in ast.code_blocks if not filt or b.name.lower() in filt]
+    udt_lines = ast.sections["UDT_CONFIG"].lines if "UDT_CONFIG" in ast.sections else []
     return {
         "ok": True,
         "cpu_model": ast.cpu_model,
         "has_sys_config": ast.has_sys_config,
         "has_sys_config2": ast.has_sys_config2,
         "devices": ast.sections["DEVICE"].lines if "DEVICE" in ast.sections else [],
-        "udt_definitions": ast.sections["UDT_CONFIG"].lines if "UDT_CONFIG" in ast.sections else [],
+        "udt_definitions": parse_udt_config_blocks(udt_lines),
+        "udt_raw_lines": udt_lines,
         "mem_config": ast.sections["MEM_CONFIG"].lines if "MEM_CONFIG" in ast.sections else [],
         "code_blocks": blocks,
         "element_doc_count": len(ast.element_docs),
@@ -787,7 +1108,7 @@ def dmd_parse_project_export(export_txt_path: str, include_rungs: bool = True, c
 
 @mcp.tool()
 @_safe_tool
-def dmd_manage_code_blocks_and_execution_order(
+def dmd_manage_code_blocks_and_order(
     action: str,
     block_type: str | None = None,
     block_name: str | None = None,
@@ -796,10 +1117,16 @@ def dmd_manage_code_blocks_and_execution_order(
     sub_params: dict[str, Any] | None = None,
     ordered_block_names: list[str] | None = None,
 ) -> dict[str, Any]:
-    """[50] Manage Code-Blocks (ID=37269) and Execution Order (ID=40531)."""
-    cmd = "change_execution_order" if action == "set_execution_order" else "new_code_block"
-    fid = 40531 if action == "set_execution_order" else 37269
-    return _ctrl.dispatch_ide_command(cmd, fid, details={"action": action, "block_type": block_type, "block_name": block_name, "time_slice_us": time_slice_us, "task_mode": task_mode, "sub_params": sub_params, "ordered_block_names": ordered_block_names})
+    """[50] Manage Code-Blocks (create/delete via Plane 1 AST or ID=37269) and Execution Order (ID=40531)."""
+    return _ctrl.manage_code_blocks_and_order(
+        action,
+        block_type=block_type,
+        block_name=block_name,
+        time_slice_us=time_slice_us,
+        task_mode=task_mode,
+        sub_params=sub_params,
+        ordered_block_names=ordered_block_names,
+    )
 
 
 @mcp.tool()
@@ -812,7 +1139,7 @@ def dmd_build_print_and_json_scripts(script_type: str, spec: dict[str, Any]) -> 
 @mcp.tool()
 @_safe_tool
 def dmd_validate_mnemonics(content_or_path: str, is_file_path: bool = False, strict_2_11_rules: bool = True) -> dict[str, Any]:
-    """[52] Run offline Do-more 2.11.2 static compiler validation (NOT vs INV, casts, subscripts, comments, IIoT flags)."""
+    """[52] Run offline Do-more 2.11.2 static compiler validation (UDT_CONFIG, NOT vs INV, casts, subscripts, comments, IIoT flags)."""
     return validate_mnemonics(content_or_path, is_file_path=is_file_path, strict_2_11_rules=strict_2_11_rules)
 
 
@@ -830,9 +1157,13 @@ def dmd_patch_project_export(
 ) -> dict[str, Any]:
     """[53] Patch _EXPORT_DMD.txt while preserving #BEGIN SYS_CONFIG byte-for-byte and auto-injecting heap items."""
     res = patch_project_export(
-        source_txt_path, output_txt_path,
-        add_or_replace_blocks=add_or_replace_blocks, delete_blocks=delete_blocks,
-        add_udts=add_udts, add_mem_entries=add_mem_entries, upsert_element_docs=upsert_element_docs,
+        source_txt_path,
+        output_txt_path,
+        add_or_replace_blocks=add_or_replace_blocks,
+        delete_blocks=delete_blocks,
+        add_udts=add_udts,
+        add_mem_entries=add_mem_entries,
+        upsert_element_docs=upsert_element_docs,
     )
     if validate_after_patch and res.get("ok"):
         val = validate_mnemonics(output_txt_path, is_file_path=True)
@@ -860,9 +1191,12 @@ def dmd_insert_instructions_from_file(
     snip_path = Path(_cfg.public_docs_dir) / "Temp" / "mcp_insert_snippet.txt"
     snip_path.parent.mkdir(parents=True, exist_ok=True)
     snip_path.write_text(snippet, encoding="utf-8")
-    res = _ctrl.dispatch_ide_command("insert_instructions_from_file", 37086, details={"snippet_path": str(snip_path), "target_code_block": target_code_block, "insert_position": insert_position})
-    res.update({"snippet_path": str(snip_path), "compiler_errors": [], "inserted_count": len(rungs_or_blocks)})
-    return res
+    return _ctrl.insert_instructions_from_file(
+        str(snip_path),
+        target_code_block=target_code_block,
+        insert_position=insert_position,
+        inserted_count=len(rungs_or_blocks),
+    )
 
 
 @mcp.tool()
@@ -875,13 +1209,30 @@ def dmd_search_replace_and_xref(
     scope: str = "full",
     export_txt_path: str | None = None,
 ) -> dict[str, Any]:
-    """[55] Search, replace, or cross-reference elements/instructions via AST or IDE Cross Reference View (ID=37205)."""
+    """[55] Search, replace (persisting to disk with backup), or cross-reference elements/instructions via AST or IDE."""
     if export_txt_path and Path(export_txt_path).is_file():
         ast = parse_project_export(Path(export_txt_path).read_text(encoding="utf-8", errors="replace"))
-        return search_and_xref_ast(ast, element_or_instruction, action=action, replace_with=replace_with)
-    cmd_map = {"find": ("find", 36901), "find_all": ("find_all", 37446), "replace": ("replace", 36903), "xref": ("cross_reference_view", 37205), "usage_map": ("cross_reference_view", 37205)}
+        return search_and_xref_ast(
+            ast,
+            element_or_instruction,
+            action=action,
+            replace_with=replace_with,
+            persist_path=export_txt_path if action.strip().lower() == "replace" else None,
+            safety=_safety,
+        )
+    cmd_map = {
+        "find": ("find", 36901),
+        "find_all": ("find_all", 37446),
+        "replace": ("replace", 36903),
+        "xref": ("cross_reference_view", 37205),
+        "usage_map": ("cross_reference_view", 37205),
+    }
     cname, cid = cmd_map.get(action.lower(), ("cross_reference_view", 37205))
-    return _ctrl.dispatch_ide_command(cname, cid, details={"action": action, "target": element_or_instruction, "replace_with": replace_with, "move_documentation": move_documentation, "scope": scope})
+    return _ctrl.dispatch_ide_command(
+        cname,
+        cid,
+        details={"action": action, "target": element_or_instruction, "replace_with": replace_with, "move_documentation": move_documentation, "scope": scope},
+    )
 
 
 @mcp.tool()
@@ -893,7 +1244,12 @@ def dmd_run_program_check_and_rules(
     unignore_rule_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     """[56] Accept rungs (F8/36888), run Program Check (37114), and return structured error/warning/message counts."""
-    return _ctrl.run_program_check_and_rules(accept_first=accept_first, save_after=save_after, ignore_rule_ids=ignore_rule_ids, unignore_rule_ids=unignore_rule_ids)
+    return _ctrl.run_program_check_and_rules(
+        accept_first=accept_first,
+        save_after=save_after,
+        ignore_rule_ids=ignore_rule_ids,
+        unignore_rule_ids=unignore_rule_ids,
+    )
 
 
 # ===========================================================================
@@ -902,42 +1258,111 @@ def dmd_run_program_check_and_rules(
 
 @mcp.tool()
 @_safe_tool
-def dmd_manage_element_documentation_and_constants(
+def dmd_manage_element_docs_and_consts(
     action: str,
     records: list[dict[str, Any]] | None = None,
     constant_name: str | None = None,
     constant_value: str | None = None,
 ) -> dict[str, Any]:
-    """[57] Manage Element Documentation Editor (36907), Symbolic Constants (37074), Clean Doc DB (37075), and Nicknames (36908)."""
-    cmd_map = {"add_symbolic_constant": ("add_symbolic_constant", 37074), "clean_unused": ("clean_doc_database", 37075), "assign_unassigned_nicknames": ("assign_nicknames", 36908)}
-    cname, cid = cmd_map.get(action.lower(), ("documentation_editor", 36907))
-    res = _ctrl.dispatch_ide_command(cname, cid, details={"action": action, "record_count": len(records or []), "constant_name": constant_name, "constant_value": constant_value})
-    res.update({"affected_count": len(records or []), "unassigned_nicknames": []})
-    return res
+    """[57] Manage Element Documentation (36907 / Plane 1 upsert), Symbolic Constants (37074), Clean Doc DB (37075), and Nicknames (36908)."""
+    return _ctrl.manage_element_docs_and_consts(
+        action,
+        records=records,
+        constant_name=constant_name,
+        constant_value=constant_value,
+    )
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_configure_iiot_element_exposure(mappings: list[dict[str, Any]], apply_via_import: bool = True) -> dict[str, Any]:
-    """[58] Validate and configure 2.11 IIoT ELEMENT_DOC FLAGS (REST, BX-P-OPCUA <=500, BX-P-SPARK <=300)."""
+def dmd_configure_iiot_element_exposure(
+    mappings: list[dict[str, Any]],
+    apply_via_import: bool = True,
+    export_txt_path: str | None = None,
+) -> dict[str, Any]:
+    """[58] Validate and apply 2.11 IIoT ELEMENT_DOC FLAGS (REST, BX-P-OPCUA <=500, BX-P-SPARK <=300) to _EXPORT_DMD.txt / Designer."""
     opcua_cnt = 0
     spark_cnt = 0
     warnings: list[str] = []
+    upsert_docs: list[dict[str, Any]] = []
+
     for m in mappings:
+        el = str(m.get("element", "")).strip()
+        if not el:
+            return {"ok": False, "error": "Each mapping entry must specify 'element'."}
+        if re.match(r"^(SC|UN)\d+$", el, re.IGNORECASE):
+            return {"ok": False, "error": f"Symbolic Constant / Unassigned Nickname '{el}' cannot carry IIoT FLAGS."}
         rest = str(m.get("rest") or "REST_READONLY").upper()
         if rest == "REST_READWRITE":
             return {"ok": False, "error": "REST_READWRITE is invalid in Do-more 2.11; REST API is read-only (use REST_READONLY or REST_DISABLED)."}
+        if rest not in ("REST_READONLY", "REST_DISABLED"):
+            return {"ok": False, "error": f"Invalid REST flag '{rest}'."}
         opc = str(m.get("opcua") or "OPCUA_DISABLED").upper()
+        if opc not in ("OPCUA_DISABLED", "OPCUA_READONLY", "OPCUA_READWRITE"):
+            return {"ok": False, "error": f"Invalid OPC UA flag '{opc}'."}
         spk = str(m.get("sparkplug") or "SPARK_DISABLED").upper()
+        if spk not in ("SPARK_DISABLED", "SPARK_READONLY", "SPARK_READWRITE"):
+            return {"ok": False, "error": f"Invalid Sparkplug flag '{spk}'."}
         if opc in ("OPCUA_READONLY", "OPCUA_READWRITE"):
             opcua_cnt += 1
         if spk in ("SPARK_READONLY", "SPARK_READWRITE"):
             spark_cnt += 1
+        upsert_docs.append(
+            {
+                "element": el,
+                "nickname": str(m.get("nickname", "")),
+                "extra_info": str(m.get("extra_info", "")),
+                "description": str(m.get("description", "")),
+                "flags": f"FLAGS = {rest} {spk} {opc}",
+            }
+        )
+
     if opcua_cnt > 500:
         return {"ok": False, "error": f"OPC UA exposure ({opcua_cnt}) exceeds BX-P-OPCUA limit of 500 data points."}
     if spark_cnt > 300:
         return {"ok": False, "error": f"Sparkplug B exposure ({spark_cnt}) exceeds BX-P-SPARK limit of 300 tags."}
-    return {"ok": True, "opcua_total_count": opcua_cnt, "sparkplug_total_count": spark_cnt, "warnings": warnings, "apply_via_import": apply_via_import}
+
+    applied_to_file: str | None = None
+    imported_to_designer = False
+    import_result: dict[str, Any] | None = None
+
+    if apply_via_import and upsert_docs:
+        designer_open = _ctrl.find_designer_window() is not None
+        if export_txt_path:
+            target_txt = Path(export_txt_path).resolve()
+            if not target_txt.is_file():
+                return {"ok": False, "error": f"export_txt_path not found: {target_txt}"}
+            _safety.backup_file(target_txt, reason="pre_iiot_flags_patch")
+        else:
+            if not designer_open:
+                return {"ok": False, "error": "DmDesigner.exe is not running and no export_txt_path was provided for apply_via_import=True."}
+            target_txt = Path(_cfg.public_docs_dir) / "Temp" / "mcp_iiot_exposure_patch.txt"
+            exp_res = _ctrl.export_project(output_path=str(target_txt))
+            if not exp_res.get("ok"):
+                return exp_res
+
+        patch_res = patch_project_export(str(target_txt), str(target_txt), upsert_element_docs=upsert_docs)
+        val = validate_mnemonics(str(target_txt), is_file_path=True)
+        if not patch_res.get("ok") or not val.get("ok"):
+            return {"ok": False, "error": "IIoT ELEMENT_DOC validation failed", "validation_errors": val.get("errors", [])}
+        applied_to_file = str(target_txt)
+
+        if designer_open:
+            import_result = _ctrl.import_project(str(target_txt), save_dmd_path=_ctrl._active_project_path)
+            imported_to_designer = bool(import_result.get("ok"))
+            if not imported_to_designer:
+                return {"ok": False, "error": "Designer import failed after IIoT ELEMENT_DOC patch", "import_result": import_result}
+
+    return {
+        "ok": True,
+        "opcua_total_count": opcua_cnt,
+        "sparkplug_total_count": spark_cnt,
+        "warnings": warnings,
+        "apply_via_import": apply_via_import,
+        "export_txt_path": applied_to_file,
+        "imported_to_designer": imported_to_designer,
+        "import_result": import_result,
+    }
 
 
 @mcp.tool()
@@ -954,8 +1379,7 @@ def dmd_import_export_element_doc_csv(
         return parse_element_doc_csv(csv_path)
     if act == "generate":
         return generate_element_doc_csv(csv_path, records or [])
-    is_imp = act == "import"
-    return _ctrl.dispatch_ide_command("import_doc_csv" if is_imp else "export_doc_csv", 37081 if is_imp else 37082, details={"csv_path": csv_path, "import_behavior": import_behavior})
+    return _ctrl.import_export_element_doc_csv(act, csv_path, import_behavior=import_behavior)
 
 
 @mcp.tool()
@@ -969,10 +1393,16 @@ def dmd_export_cmore_hmi_tags(
     expand_udt_ranges: list[str] | None = None,
     bulk_tag_prefix: str | None = None,
 ) -> dict[str, Any]:
-    """[60] Export Do-more 2.11 C-more HMI tags (ID=37490, 128-char tag names & UDT expansion)."""
-    res = _ctrl.dispatch_ide_command("export_cmore_tags", 37490, details={"output_csv_path": output_csv_path, "driver": driver, "include_used": include_used, "include_nicknamed": include_nicknamed, "include_system": include_system, "expand_udt_ranges": expand_udt_ranges, "bulk_tag_prefix": bulk_tag_prefix})
-    res.update({"output_csv_path": output_csv_path, "tag_count": 0, "driver": driver})
-    return res
+    """[60] Export Do-more 2.11 C-more HMI tags (ID=37490 / IDD=7747, 128-char tag names & UDT expansion)."""
+    return _ctrl.export_cmore_hmi_tags(
+        output_csv_path,
+        driver=driver,
+        include_used=include_used,
+        include_nicknamed=include_nicknamed,
+        include_system=include_system,
+        expand_udt_ranges=expand_udt_ranges,
+        bulk_tag_prefix=bulk_tag_prefix,
+    )
 
 
 @mcp.tool()
@@ -982,10 +1412,12 @@ def dmd_print_project_documentation(
     views: list[str] | None = None,
     split_wide_rungs_new_page: bool = True,
 ) -> dict[str, Any]:
-    """[61] Print project documentation via File->Print All (ID=36883 / IDD=4248)."""
-    res = _ctrl.dispatch_ide_command("print_all", 36883, details={"output_pdf_path": output_pdf_path, "views": views or ["title", "ladder", "io_map", "doc"], "split_wide_rungs_new_page": split_wide_rungs_new_page})
-    res.update({"output_pdf_path": output_pdf_path, "bytes": Path(output_pdf_path).stat().st_size if Path(output_pdf_path).is_file() else 0})
-    return res
+    """[61] Print project documentation to PDF via File->Print All (ID=36883 / IDD=4248)."""
+    return _ctrl.print_project_documentation(
+        output_pdf_path,
+        views=views,
+        split_wide_rungs_new_page=split_wide_rungs_new_page,
+    )
 
 
 # ===========================================================================
@@ -1005,12 +1437,16 @@ def dmd_discover_and_configure_new_plcs(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[62] Scan PLCs, blink LED, assign out-of-box IP, or run DNS Lookup (ID=37133)."""
-    if action == "dns_lookup" and hostname:
-        import socket
-
-        ip = socket.gethostbyname(hostname)
-        return {"ok": True, "discovered_plcs": [], "turnaround_ms": 0, "resolved_ip": ip}
-    return _ctrl.dispatch_ide_command("connect_plc", 36909, is_live_plc_action=(action == "assign_new_ip"), confirm_live_plc=confirm_live_plc, details={"action": action, "target_mac_or_serial": target_mac_or_serial, "ip_mode": ip_mode, "ip_address": ip_address})
+    return _ctrl.discover_and_configure_new_plcs(
+        action,
+        target_mac_or_serial=target_mac_or_serial,
+        ip_mode=ip_mode,
+        ip_address=ip_address,
+        subnet_mask=subnet_mask,
+        gateway=gateway,
+        hostname=hostname,
+        confirm_live_plc=confirm_live_plc,
+    )
 
 
 @mcp.tool()
@@ -1025,8 +1461,17 @@ def dmd_manage_comm_links(
     baud: int = 38400,
     timeout_ms: int = 300,
 ) -> dict[str, Any]:
-    """[63] Manage DMDCOMM.RST Communication Links (ID=36910 / IDD=29015)."""
-    return _ctrl.dispatch_ide_command("link_info", 36910, details={"action": action, "link_name": link_name, "transport": transport, "ip_or_host": ip_or_host, "udp_port": udp_port, "com_port": com_port, "baud": baud, "timeout_ms": timeout_ms})
+    """[63] Manage DMDCOMM.RST Communication Links (ID=36910 / IDD=29000/29015)."""
+    return _ctrl.manage_comm_links(
+        action,
+        link_name=link_name,
+        transport=transport,
+        ip_or_host=ip_or_host,
+        udp_port=udp_port,
+        com_port=com_port,
+        baud=baud,
+        timeout_ms=timeout_ms,
+    )
 
 
 @mcp.tool()
@@ -1038,7 +1483,7 @@ def dmd_connect_disconnect_plc(
     username: str | None = None,
     password: str | None = None,
 ) -> dict[str, Any]:
-    """[64] Connect (36909), disconnect (36919), or reopen session (37170) to a BRX PLC or DmSim."""
+    """[64] Connect (36909/36874), disconnect (36919), or reopen session (37170) to a BRX PLC or DmSim."""
     return _ctrl.connect_disconnect_plc(action, link_name=link_name, sync_action=sync_action, username=username, password=password)
 
 
@@ -1046,9 +1491,7 @@ def dmd_connect_disconnect_plc(
 @_safe_tool
 def dmd_upload_from_plc(save_dmd_path: str | None = None, also_export_txt: bool = True) -> dict[str, Any]:
     """[65] Read Project from PLC (ID=36880)."""
-    res = _ctrl.dispatch_ide_command("read_project_from_plc", 36880, details={"save_dmd_path": save_dmd_path, "also_export_txt": also_export_txt})
-    res.update({"dmd_path": save_dmd_path, "export_txt_path": None, "cpu_model": None})
-    return res
+    return _ctrl.upload_from_plc(save_dmd_path=save_dmd_path, also_export_txt=also_export_txt)
 
 
 @mcp.tool()
@@ -1079,7 +1522,12 @@ def dmd_set_plc_mode_and_clock(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[67] Safety-guarded PLC Mode switch (36911 / IDD=4189) and Set PLC Clock (37189 / IDD=20201)."""
-    return _ctrl.set_plc_mode_and_clock(mode=mode, set_clock_to_pc=set_clock_to_pc, manual_iso_datetime=manual_iso_datetime, confirm_live_plc=confirm_live_plc)
+    return _ctrl.set_plc_mode_and_clock(
+        mode=mode,
+        set_clock_to_pc=set_clock_to_pc,
+        manual_iso_datetime=manual_iso_datetime,
+        confirm_live_plc=confirm_live_plc,
+    )
 
 
 @mcp.tool()
@@ -1090,8 +1538,7 @@ def dmd_clear_or_reinit_plc(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[68] Clear PLC Memory (37008 / IDD=20269) or Re-initialize PLC I/O (37227)."""
-    is_clr = action.strip().lower() == "clear_memory"
-    return _ctrl.dispatch_ide_command("clear_plc_memory" if is_clr else "reinitialize_plc_io", 37008 if is_clr else 37227, is_live_plc_action=True, confirm_live_plc=confirm_live_plc, details={"action": action, "clear_targets": clear_targets or ["program"]})
+    return _ctrl.clear_or_reinit_plc(action, clear_targets=clear_targets, confirm_live_plc=confirm_live_plc)
 
 
 # ===========================================================================
@@ -1107,30 +1554,26 @@ def dmd_toggle_live_status_and_change_value(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[69] Toggle live ladder status (36915..36918) or read/write values via Change Value (36916 / IDD=4229)."""
-    cmd_map = {"status_on": ("status_toggle", 36915), "status_off": ("status_toggle", 36915), "all_status_on": ("all_status_on", 36917), "all_status_off": ("all_status_off", 36918), "read_value": ("change_value", 36916), "write_value": ("change_value", 36916)}
-    cname, cid = cmd_map.get(action.lower(), ("change_value", 36916))
-    return _ctrl.dispatch_ide_command(cname, cid, is_live_plc_action=(action == "write_value"), confirm_live_plc=confirm_live_plc, details={"action": action, "element": element, "value": value})
+    return _ctrl.toggle_live_status_and_change_value(action, element=element, value=value, confirm_live_plc=confirm_live_plc)
 
 
 @mcp.tool()
 @_safe_tool
 def dmd_control_scan_execution(action: str, n_scans: int = 1, confirm_live_plc: bool = False) -> dict[str, Any]:
-    """[70] Control Debug View (37126 / IDD=20282): Pause, Resume, Single Scan, N-Scans, Trap Monitor."""
-    return _ctrl.dispatch_ide_command("debug_view", 37126, is_live_plc_action=True, target="MySim", confirm_live_plc=confirm_live_plc, details={"action": action, "n_scans": n_scans})
+    """[70] Control Debug View (37126 / IDD=20282): Pause, Resume, Single Scan, N-Scans, Unsuspend All."""
+    return _ctrl.control_scan_execution(action, n_scans=n_scans, confirm_live_plc=confirm_live_plc)
 
 
 @mcp.tool()
 @_safe_tool
-def dmd_control_code_blocks_and_stages_online(
+def dmd_control_blocks_and_stages_online(
     action: str,
     block_name: str | None = None,
     stage_name: str | None = None,
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[71] Online RUN/ENTASK/HALT/Suspend code-blocks and Enable/Disable Stages (40533..40561)."""
-    cmd_map = {"run_program": ("run_program_online", 40559), "entask": ("entask_online", 40560), "halt": ("halt_online", 40561), "suspend": ("suspend_block", 40533), "unsuspend": ("unsuspend_block", 40534), "enable_stage": ("enable_stage", 40535), "disable_stage": ("disable_stage", 40536)}
-    cname, cid = cmd_map.get(action.lower(), ("suspend_block", 40533))
-    return _ctrl.dispatch_ide_command(cname, cid, is_live_plc_action=True, confirm_live_plc=confirm_live_plc, details={"action": action, "block_name": block_name, "stage_name": stage_name})
+    return _ctrl.control_blocks_and_stages_online(action, block_name=block_name, stage_name=stage_name, confirm_live_plc=confirm_live_plc)
 
 
 @mcp.tool()
@@ -1142,7 +1585,7 @@ def dmd_manage_io_and_element_forces(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[72] Configure I/O and Element Forces (ID=37171 / IDD=20263)."""
-    return _ctrl.dispatch_ide_command("configure_forces", 37171, is_live_plc_action=(action != "list"), target="MySim", confirm_live_plc=confirm_live_plc, details={"action": action, "element": element, "force_value": force_value})
+    return _ctrl.manage_io_and_element_forces(action, element=element, force_value=force_value, confirm_live_plc=confirm_live_plc)
 
 
 # ===========================================================================
@@ -1159,8 +1602,14 @@ def dmd_manage_data_views(
     export_path: str | None = None,
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
-    """[73] Manage Data Views (.dvw, ID=36914): open, add elements, read status, stage/write edits, export CSV."""
-    return _ctrl.dispatch_ide_command("new_data_view", 36914, is_live_plc_action=(action == "write_all_edits"), confirm_live_plc=confirm_live_plc, details={"action": action, "dvw_path": dvw_path, "elements": elements, "edits": edits, "export_path": export_path})
+    """[73] Manage Data Views (.dvw, ID=36914): open, add elements, read status rows, stage/write edits, export CSV."""
+    return _ctrl.open_and_read_mdi_view(
+        "new_data_view",
+        36914,
+        is_live_plc_action=(action == "write_all_edits"),
+        confirm_live_plc=confirm_live_plc,
+        details={"action": action, "dvw_path": dvw_path, "elements": elements, "edits": edits, "export_path": export_path},
+    )
 
 
 @mcp.tool()
@@ -1174,7 +1623,14 @@ def dmd_manage_memory_views(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[74] Manage Memory Views (ID=37412 / IDD=26609) with 2.11 binary format & Write Specific Fields."""
-    return _ctrl.dispatch_ide_command("new_memory_view", 37412, is_live_plc_action=(action in ("write_edited", "write_specific_fields", "import_csv")), confirm_live_plc=confirm_live_plc, details={"action": action, "block_name": block_name, "display_format": display_format, "fields_to_write": fields_to_write, "csv_path": csv_path})
+    return _ctrl.open_and_read_mdi_view(
+        "new_memory_view",
+        37412,
+        is_live_plc_action=(action in ("write_edited", "write_specific_fields", "import_csv")),
+        confirm_live_plc=confirm_live_plc,
+        block_name=block_name,
+        details={"action": action, "block_name": block_name, "display_format": display_format, "fields_to_write": fields_to_write, "csv_path": csv_path},
+    )
 
 
 @mcp.tool()
@@ -1185,8 +1641,12 @@ def dmd_manage_trend_views_and_archives(
     file_path: str | None = None,
     export_csv_path: str | None = None,
 ) -> dict[str, Any]:
-    """[75] Manage Trend Views (ID=37135) and .trarc Trend Archives."""
-    return _ctrl.dispatch_ide_command("new_trend_view", 37135, details={"action": action, "elements": elements, "file_path": file_path, "export_csv_path": export_csv_path})
+    """[75] Manage Trend Views (ID=37135 / IDD=4319) and .trarc Trend Archives."""
+    return _ctrl.open_and_read_mdi_view(
+        "new_trend_view",
+        37135,
+        details={"action": action, "elements": elements, "file_path": file_path, "export_csv_path": export_csv_path},
+    )
 
 
 @mcp.tool()
@@ -1199,9 +1659,20 @@ def dmd_monitor_and_autotune_pid(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[76] Open PID Overview (37259), PID View (37271), Auto-Tune Wizard (37257 / IDD=26124), or Tuning History (37267)."""
-    cmd_map = {"open_overview": ("pid_overview", 37259), "open_loop": ("pid_view", 37271), "start_autotune": ("pid_auto_tune", 37257), "read_tuning_history": ("pid_tuning_history", 37267)}
+    cmd_map = {
+        "open_overview": ("pid_overview", 37259),
+        "open_loop": ("pid_view", 37271),
+        "start_autotune": ("pid_auto_tune", 37257),
+        "read_tuning_history": ("pid_tuning_history", 37267),
+    }
     cname, cid = cmd_map.get(action.lower(), ("pid_view", 37271))
-    return _ctrl.dispatch_ide_command(cname, cid, is_live_plc_action=(action in ("start_autotune", "insert_pidinit")), target="MySim", confirm_live_plc=confirm_live_plc, details={"action": action, "pid_struct": pid_struct, "tune_mode": tune_mode, "algorithm": algorithm})
+    return _ctrl.open_and_read_mdi_view(
+        cname,
+        cid,
+        is_live_plc_action=(action in ("start_autotune", "insert_pidinit")),
+        confirm_live_plc=confirm_live_plc,
+        details={"action": action, "pid_struct": pid_struct, "tune_mode": tune_mode, "algorithm": algorithm},
+    )
 
 
 @mcp.tool()
@@ -1212,14 +1683,20 @@ def dmd_inspect_system_info_and_event_logs(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[77] Inspect PLC System Information & Event Logs (ID=36913 / IDD=4201, 20265)."""
-    return _ctrl.dispatch_ide_command("system_information", 36913, is_live_plc_action=(action.startswith("clear_")), confirm_live_plc=confirm_live_plc, details={"action": action, "export_path": export_path})
+    return _ctrl.open_and_read_mdi_view(
+        "system_information",
+        36913,
+        is_live_plc_action=action.startswith("clear_"),
+        confirm_live_plc=confirm_live_plc,
+        details={"action": action, "export_path": export_path},
+    )
 
 
 @mcp.tool()
 @_safe_tool
 def dmd_inspect_io_system_view(refresh_ethernet_bases: bool = True) -> dict[str, Any]:
     """[78] Open PLC I/O System View (ID=37282) with optional 2.11 foreground Ethernet Base Refresh (40218)."""
-    res = _ctrl.dispatch_ide_command("io_system_view", 37282, details={"refresh_ethernet_bases": refresh_ethernet_bases})
+    res = _ctrl.open_and_read_mdi_view("io_system_view", 37282, details={"refresh_ethernet_bases": refresh_ethernet_bases})
     if refresh_ethernet_bases and res.get("ok"):
         _ctrl.dispatch_ide_command("refresh_ethernet_io_bases", 40218)
     return res
@@ -1243,14 +1720,20 @@ def dmd_read_protocol_and_scanner_monitors(
         "ctrio": ("monitor_ctrio", 37226),
     }
     cname, cid = mon_map.get(monitor.lower(), ("opcua_monitor", 37489))
-    return _ctrl.dispatch_ide_command(cname, cid, is_live_plc_action=(control_action != "none"), confirm_live_plc=confirm_live_plc, details={"monitor": monitor, "control_action": control_action, "device_name": device_name})
+    return _ctrl.open_and_read_mdi_view(
+        cname,
+        cid,
+        is_live_plc_action=(control_action != "none"),
+        confirm_live_plc=confirm_live_plc,
+        details={"monitor": monitor, "control_action": control_action, "device_name": device_name},
+    )
 
 
 @mcp.tool()
 @_safe_tool
 def dmd_json_pretty_print(source_type: str = "string", element: str = "SL0", byte_count: int | None = None) -> dict[str, Any]:
-    """[80] Open Debug -> JSON Pretty Print (ID=37462 / IDD=20846)."""
-    return _ctrl.dispatch_ide_command("json_pretty_print", 37462, details={"source_type": source_type, "element": element, "byte_count": byte_count})
+    """[80] Open Debug -> JSON Pretty Print (ID=37462 / IDD=20846), read formatted output, and close cleanly."""
+    return _ctrl.json_pretty_print(source_type=source_type, element=element, byte_count=byte_count)
 
 
 # ===========================================================================
@@ -1268,16 +1751,21 @@ def dmd_manage_plc_filesystems(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[81] Browse and manage @RamFS and @SDCardFS PLC file systems (ID=37228 / IDD=9070)."""
-    return _ctrl.dispatch_ide_command("browse_plc_filesystems", 37228, is_live_plc_action=(action in ("upload_to_plc", "mkdir", "rename", "delete")), confirm_live_plc=confirm_live_plc, details={"filesystem": filesystem, "action": action, "plc_path": plc_path, "pc_path": pc_path, "new_name": new_name})
+    return _ctrl.manage_plc_filesystems(
+        filesystem=filesystem,
+        action=action,
+        plc_path=plc_path,
+        pc_path=pc_path,
+        new_name=new_name,
+        confirm_live_plc=confirm_live_plc,
+    )
 
 
 @mcp.tool()
 @_safe_tool
 def dmd_create_sdcard_plc_image(output_bin_path: str) -> dict[str, Any]:
     """[82] Create microSD PLC Image file (ID=37286 / IDD=20840); must be named Image.bin on microSD root."""
-    res = _ctrl.dispatch_ide_command("create_plc_image_file", 37286, details={"output_bin_path": output_bin_path})
-    res.update({"output_bin_path": output_bin_path, "note": "Copy to root of microSD card named exactly 'Image.bin'."})
-    return res
+    return _ctrl.create_sdcard_plc_image(output_bin_path)
 
 
 @mcp.tool()
@@ -1291,24 +1779,23 @@ def dmd_generate_and_run_dmloader(
     set_clock: bool = False,
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
-    """[83] Generate DMLoader image (ID=37406) or deploy via standalone DMLoader.exe."""
-    return _ctrl.dispatch_ide_command("generate_dmloader_image", 37406, is_live_plc_action=(action == "deploy_image"), confirm_live_plc=confirm_live_plc, details={"action": action, "image_path": image_path, "nic_name": nic_name, "target_ip": target_ip, "set_clock": set_clock})
+    """[83] Generate DMLoader image (ID=37406 / IDD=8846) or deploy via standalone DMLoader.exe."""
+    return _ctrl.generate_and_run_dmloader(
+        action,
+        image_path,
+        nic_name=nic_name,
+        target_ip=target_ip,
+        password=password,
+        set_clock=set_clock,
+        confirm_live_plc=confirm_live_plc,
+    )
 
 
 @mcp.tool()
 @_safe_tool
 def dmd_update_firmware_and_poms(target: str, action: str = "check_versions", confirm_live_plc: bool = False) -> dict[str, Any]:
-    """[84] Check or flash BRX CPU OS/Booter/FPGA firmware (37229) or POM firmware via HAPTools NetEdit3.exe."""
-    if target == "pom_via_netedit3":
-        env = discover_environment(_cfg, check_uipi=False, scan_nics=False)
-        ne = env["executables"].get("NetEdit3.exe")
-        if not ne:
-            return {"ok": False, "error": "HAPTools NetEdit3.exe not found"}
-        if action == "flash_update":
-            _safety.check_write_allowed("dmd_update_firmware_and_poms", target="NetEdit3", confirm_live_plc=confirm_live_plc, is_live_plc_action=True)
-        pid = _ctrl.backend.launch_process(ne)
-        return {"ok": True, "target": target, "netedit3_pid": pid, "updated": False}
-    return _ctrl.dispatch_ide_command("update_firmware", 37229, is_live_plc_action=(action == "flash_update"), confirm_live_plc=confirm_live_plc, details={"target": target, "action": action})
+    """[84] Check or flash BRX CPU OS/Booter/FPGA firmware (37229 / IDD=21423) or POM firmware via HAPTools NetEdit3.exe."""
+    return _ctrl.update_firmware_and_poms(target, action=action, confirm_live_plc=confirm_live_plc)
 
 
 # ===========================================================================
@@ -1326,8 +1813,16 @@ def dmd_control_simulator(
     pid_sim_config: dict[str, Any] | None = None,
     state_file: str | None = None,
 ) -> dict[str, Any]:
-    """[85] Launch, stop, set keyswitch (RUN/TERM/STOP), drive I/O, configure PID Sim (IDD=130), or snapshot DmSim.exe."""
-    return _ctrl.control_simulator(action, keyswitch=keyswitch, connect_designer=connect_designer, discrete_inputs=discrete_inputs, analog_inputs=analog_inputs, pid_sim_config=pid_sim_config, state_file=state_file)
+    """[85] Launch, stop, set keyswitch (RUN/TERM/STOP), drive X0..X15/WX0..WX7, configure PID Sim (IDD=130), or snapshot DmSim.exe."""
+    return _ctrl.control_simulator(
+        action,
+        keyswitch=keyswitch,
+        connect_designer=connect_designer,
+        discrete_inputs=discrete_inputs,
+        analog_inputs=analog_inputs,
+        pid_sim_config=pid_sim_config,
+        state_file=state_file,
+    )
 
 
 @mcp.tool()
@@ -1360,7 +1855,20 @@ def plc_modbus_client(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[88] Headless Modbus TCP client for BRX/DmSim MC1+, MI1+, MHR1+, MIR1+."""
-    return _plc_modbus_client(action, host=host, port=port, unit_id=unit_id, area=area, address=address, count=count, codec=codec, word_swap=word_swap, values=values, confirm_live_plc=confirm_live_plc, safety=_safety)
+    return _plc_modbus_client(
+        action,
+        host=host,
+        port=port,
+        unit_id=unit_id,
+        area=area,
+        address=address,
+        count=count,
+        codec=codec,
+        word_swap=word_swap,
+        values=values,
+        confirm_live_plc=confirm_live_plc,
+        safety=_safety,
+    )
 
 
 @mcp.tool()
@@ -1376,7 +1884,17 @@ async def plc_opcua_client(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[89] Headless asyncua OPC UA client (TCP 4840) for 2.11 BX-P-OPCUA POM."""
-    return await _plc_opcua_client(action, endpoint_url, node_ids=node_ids, value=value, security_policy=security_policy, username=username, password=password, confirm_live_plc=confirm_live_plc, safety=_safety)
+    return await _plc_opcua_client(
+        action,
+        endpoint_url,
+        node_ids=node_ids,
+        value=value,
+        security_policy=security_policy,
+        username=username,
+        password=password,
+        confirm_live_plc=confirm_live_plc,
+        safety=_safety,
+    )
 
 
 @mcp.tool()
@@ -1394,7 +1912,19 @@ def plc_mqtt_sparkplug_harness(
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
     """[90] Headless MQTT & Sparkplug B (spBv1.0) test harness for 2.11 BX-P-SPARK POM."""
-    return _plc_mqtt_sparkplug_harness(action, broker_host, broker_port=broker_port, tls=tls, group_id=group_id, node_id=node_id, topic=topic, payload=payload, listen_seconds=listen_seconds, confirm_live_plc=confirm_live_plc, safety=_safety)
+    return _plc_mqtt_sparkplug_harness(
+        action,
+        broker_host,
+        broker_port=broker_port,
+        tls=tls,
+        group_id=group_id,
+        node_id=node_id,
+        topic=topic,
+        payload=payload,
+        listen_seconds=listen_seconds,
+        confirm_live_plc=confirm_live_plc,
+        safety=_safety,
+    )
 
 
 @mcp.tool()
@@ -1424,7 +1954,17 @@ def dmd_ui_inspect_and_action(
     output_png: str | None = None,
 ) -> dict[str, Any]:
     """[92] Universal Win32/UIA inspection, command dispatch, input, and screenshot escape hatch."""
-    return _ctrl.ui_inspect_and_action(action, target_window=target_window, control_id=control_id, cmd_id=cmd_id, x=x, y=y, coord_mode=coord_mode, text=text, output_png=output_png)
+    return _ctrl.ui_inspect_and_action(
+        action,
+        target_window=target_window,
+        control_id=control_id,
+        cmd_id=cmd_id,
+        x=x,
+        y=y,
+        coord_mode=coord_mode,
+        text=text,
+        output_png=output_png,
+    )
 
 
 # ===========================================================================
@@ -1488,7 +2028,7 @@ def commission_iiot_pom_workflow(pom_type: str = "BX-P-OPCUA") -> str:
         f"Commission a Do-more 2.11 {pom_type} IIoT POM:\n"
         "1. Configure POM via dmd_configure_brx_pom.\n"
         "2. Map ELEMENT_DOC IIoT FLAGS via dmd_configure_iiot_element_exposure (OPC UA <= 500, Sparkplug <= 300; never REST_READWRITE).\n"
-        "3. Verify Rule W83 (Exclude Nicknames from PLC is OFF).\n"
+        "3. Verify Rule W83 via dmd_configure_project_options (Exclude Nicknames from PLC is OFF).\n"
         "4. Download, inspect Monitor (37489/37482), and verify live via plc_opcua_client or plc_mqtt_sparkplug_harness."
     )
 

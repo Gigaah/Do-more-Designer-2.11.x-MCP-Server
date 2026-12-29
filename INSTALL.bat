@@ -1,5 +1,5 @@
 @echo off
-title Do-more Designer 2.11.2 & BRX PLC MCP Server - Installer V5.0
+title Do-more Designer 2.11.2 & BRX PLC MCP Server - Installer V5.1
 setlocal EnableExtensions
 
 set "DOMORE_INSTALL_ROOT=%~dp0"

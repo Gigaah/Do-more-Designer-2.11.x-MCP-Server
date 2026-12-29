@@ -1,10 +1,10 @@
-"""Build self-contained Windows 11 V5.0 single-file SmartInstaller and revision/SHA-256 history into dist/.
+"""Build self-contained Windows 11 V5.1 single-file SmartInstaller and revision/SHA-256 history into dist/.
 
 Matches C-more EA9 V2.5 & C-more EA7 V5.1 packaging conventions:
-  1. dist/Do-more-2.11-BRX-MCP-InstallerV5.0.cmd
+  1. dist/DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
      Single-file self-extracting Windows 11 installer (pure ASCII + CRLF,
      SHA-256 verified embedded payload, launches scripts/SmartInstaller.ps1 directly).
-  2. dist/Do-more-2.11-BRX-MCP-InstallerV5.0-Revision-Notes--And-SHA256-Hashes.txt
+  2. dist/DoMore-Designer-2.11.x-MCP-InstallerV5.1-Revision-Notes--And-SHA256-Hashes.txt
      Complete revision notes history and SHA-256 hashes (pure ASCII + CRLF).
 """
 
@@ -19,8 +19,8 @@ import textwrap
 import zipfile
 from pathlib import Path
 
-RELEASE_VERSION = "V5.0"
-PACKAGE_VERSION = "5.0.0"
+RELEASE_VERSION = "V5.1"
+PACKAGE_VERSION = "5.1.0"
 PAYLOAD_BEGIN = ":::DOMORE_BRX_PAYLOAD_ZIP_BEGIN:::"
 PAYLOAD_END = ":::DOMORE_BRX_PAYLOAD_ZIP_END:::"
 
@@ -30,6 +30,8 @@ REVISION_NOTES_FILENAME = (
 )
 
 LEGACY_DIST_FILENAMES: set[str] = {
+    "DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd",
+    "DoMore-Designer-2.11.x-MCP-InstallerV5.0-Revision-Notes--And-SHA256-Hashes.txt",
     "Do-more-2.11-BRX-MCP-InstallerV5.0.cmd",
     "Do-more-2.11-BRX-MCP-InstallerV5.0-Revision-Notes--And-SHA256-Hashes.txt",
     "DoMore-Designer-2.11.x-MCP-InstallerV4.3.cmd",
@@ -241,7 +243,7 @@ def format_revision_notes_and_hashes(
         f"  Get-FileHash .\\{SINGLE_FILE_FILENAME} -Algorithm SHA256",
         "",
         "--------------------------------------------------------------------------------",
-        "VERSION 5.0 (2026-12-28) -- 92 Tools, 7 Auto-Extracted KBs & 6-Stage SmartInstaller",
+        "VERSION 5.1 (2026-12-28) -- Zero-Touch Patches 1-7 across All 4 Control Planes",
         "--------------------------------------------------------------------------------",
         "File Names & SHA-256 Hashes:",
         f"  * {SINGLE_FILE_FILENAME} ({cmd_size_bytes:,} bytes)",
@@ -250,23 +252,24 @@ def format_revision_notes_and_hashes(
         f"  * {REVISION_NOTES_FILENAME}",
         "  * Standalone .zip    : Retired (single-file .cmd only)",
         "",
-        "Changes in V5.0 (47 -> 92 Tools, 7 KBs, 7 Resources, 4 Prompts):",
-        "  1. 92 MCP Tools across 14 engineering domains, 7 MCP Resources (domore://...),",
-        "     4 Guided Prompts, and 7 auto-extracted Knowledge Bases (190 BX-* models,",
-        "     405 public instructions / 507 KBDmL.mn0 opcodes, 175 KBDmR.snn $ nicknames,",
-        "     100 WM_COMMAND IDs, 92 IDD_* dialog IDs, 18 .mdp profiles, 31 .eds files).",
-        "  2. Four Control Planes: Plane 1 AST/Validator/CSV/MDP/EDS/MXPRJ (strict $TSK,",
-        "     KBDmR.dll casts, 2.11 IIoT FLAGS), Plane 2 250%-HiDPI PostMessageW+UIA,",
-        "     Plane 3 Online Commissioning/PID/Monitors, Plane 4 Headless REST/Modbus/",
-        "     OPC UA/MQTT-Sparkplug B/DmLogger/Loopback Harnesses.",
-        "  3. Upgraded 6-stage Windows 11 SmartInstaller with automatic existing install",
-        "     detection (%LOCALAPPDATA%\\DoMore-Designer-MCP), in-place upgrade, safe",
-        "     UTF-8 no-BOM AI client config merging, Start Menu shortcuts, and live",
-        "     92-tool / 7-resource / 4-prompt MCP stdio self-test scorecard.",
+        "Changes in V5.1 (Zero-Touch Hardening across 92 Tools, 7 Resources, 4 Prompts):",
+        "  1. Renamed 9 tools exceeding 40 characters so all 92 tools satisfy Antigravity",
+        "     64-char host function limit (mcp_domore-designer-brx_<tool_name> <= 64).",
+        "  2. Added dynamic DoMoreController.resolve_active_plc_target() enforcing",
+        "     confirm_live_plc=True on non-simulator targets while allowing zero-touch MySim.",
+        "  3. Fixed #BEGIN UDT_CONFIG 6-column grammar (PrgExtDm.dll :: ExportStruct.cpp)",
+        "     in patch_project_export and validate_mnemonics.",
+        "  4. Fixed VirtualStore DmDesigner2_11.INI parser (strict=False, '=' delimiter,",
+        "     line-level patching), AST replace disk persistence, and Plane 1 UDT/IIoT apply.",
+        "  5. Hardened Windows 11 24H2 file dialogs, create/open/save_as/import lifecycle,",
+        "     Plane 2 SystemConfigDriver & dialog drivers, Plane 3 online connect/debug/views,",
+        "     asyncua 3.x OPC UA NodeId/DataValue read/write, and live DmSim I/O + PID control.",
         "",
         "--------------------------------------------------------------------------------",
-        "PRIOR RELEASE SHA-256 ARCHIVE (V4.3 -> V1.0)",
+        "PRIOR RELEASE SHA-256 ARCHIVE (V5.0 -> V1.0)",
         "--------------------------------------------------------------------------------",
+        "  * V5.0 (2026-12-28) DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd",
+        "      SHA-256 : 2cde2836b13edbcb0421a1eac5bc74405f5c6f2fae525309b913b936bf6dbebe",
         "  * V4.3 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.3.cmd",
         "      SHA-256 : 39dc7d099281dbcc77101eeac94c9b3f0e7b51433a45ed6a621d4453b58fb289",
         "  * V4.2 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.2.cmd",

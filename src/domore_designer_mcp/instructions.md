@@ -11,6 +11,7 @@ Core Agent Operating Rules (Mandatory):
    - Omit redundant cast widths (`V133:S`, never `V133:SW`; `D0:U`, never `D0:UD`); include sub-element offset on narrowing casts (`V3000:UB0`, `D0:UW0`).
    - No spaces inside array brackets (`V[V100+1]`, never `V[V100 + 1]`).
    - Wrap every `#BEGIN COMMENT` / `#BEGIN FMT_COMMENT` line in double quotes `"..."` with internal quotes escaped as `$"`.
+   - In `#BEGIN UDT_CONFIG`, emit the bare UDT name (`1..16` chars, NEVER `\tUDT\t` or `END_UDT`) followed by 6 comma-separated columns per field (`FieldName, DataType, -1:-1, Read-Write, Native, Short`) with at least one `"Short"` field.
    - Declare `\t<Name>\tPROGRAM\t\t0` / `\t<Name>\tTASK\t\t0` heap items in `#BEGIN MEM_CONFIG` for every custom Program != `$Main` and every Task.
 5. SIMULATE BEFORE LIVE HARDWARE: Test in `DmSim.exe` (`dmd_control_simulator`) before touching physical BRX PLCs. Live physical PLC writes require `confirm_live_plc=True` after verifying machine safety.
 6. PREFER PLANE 4 HEADLESS WIRE PROTOCOLS: Use `plc_rest_read`, `plc_modbus_client`, `plc_opcua_client`, `plc_mqtt_sparkplug_harness`, `plc_dmlogger_and_socket_harness`, and `plc_probe_and_diagnostics` over GUI polling whenever Ethernet/DmSim is reachable.

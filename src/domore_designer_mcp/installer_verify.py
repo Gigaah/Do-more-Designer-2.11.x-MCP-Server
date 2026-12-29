@@ -273,10 +273,14 @@ async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 25.0) -> dict[s
                 val_data = json.loads(val.content[0].text)
 
                 tool_count = len(tools_resp.tools)
+                oversized_tools = [
+                    t.name for t in tools_resp.tools if len(f"mcp_domore-designer-brx_{t.name}") > 64
+                ]
                 res_count = len(res_resp.resources)
                 prompt_count = len(prompts_resp.prompts)
                 ok = (
                     tool_count == EXPECTED_TOOL_COUNT
+                    and len(oversized_tools) == 0
                     and res_count == EXPECTED_RESOURCE_COUNT
                     and prompt_count == EXPECTED_PROMPT_COUNT
                     and not hw.isError

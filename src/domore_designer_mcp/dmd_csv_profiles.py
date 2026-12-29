@@ -114,7 +114,7 @@ def generate_element_doc_csv(csv_path: str, records: list[dict[str, Any]]) -> di
             flags=r.get("flags", "FLAGS = REST_READONLY SPARK_DISABLED OPCUA_DISABLED"),
         )
         lines.append(rec.to_csv_line())
-    p.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    p.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8", newline="")
     return {"ok": True, "csv_path": str(p), "record_count": len(lines)}
 
 
@@ -153,7 +153,7 @@ def generate_and_parse_memory_csv(
                 writer.writerow([el, *val])
             else:
                 writer.writerow([el, val])
-        p.write_text(buf.getvalue(), encoding="utf-8")
+        p.write_text(buf.getvalue(), encoding="utf-8", newline="")
         return {
             "ok": len(errors) == 0,
             "csv_path": str(p),
@@ -265,7 +265,7 @@ def manage_modbus_profiles(
                     f'{fld.get("len", 1)},{fld.get("scale", 0)},"{fld.get("field_name", f"Field{fidx}")}";'
                 )
             lines.append("")
-        p.write_text("\r\n".join(lines), encoding="utf-8")
+        p.write_text("\r\n".join(lines), encoding="utf-8", newline="")
         return {"ok": True, "profiles": [], "parsed_profile": spec, "file_path": str(p)}
 
     return {"ok": False, "error": f"Unsupported action: {action}"}
@@ -340,6 +340,52 @@ def manage_eds_repository(
 # 6. VirtualStore-Aware DmDesigner2_11.INI Manager
 # ---------------------------------------------------------------------------
 
+def _patch_ini_lines(raw_text: str, section: str, key: str, value: str) -> str:
+    """Line-level INI section/key patcher preserving untouched sections (e.g. [PROJECTS] MRU paths) and comments."""
+    lines = raw_text.splitlines()
+    sec_low = section.strip().lower()
+    key_low = key.strip().lower()
+    in_target_sec = False
+    sec_found = False
+    key_updated = False
+    insert_idx = len(lines)
+
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            if in_target_sec and not key_updated:
+                insert_idx = idx
+                while insert_idx > 0 and not lines[insert_idx - 1].strip():
+                    insert_idx -= 1
+                break
+            cur_name = stripped[1:-1].strip().lower()
+            in_target_sec = cur_name == sec_low
+            if in_target_sec:
+                sec_found = True
+            continue
+
+        if in_target_sec and stripped and not stripped.startswith((";", "#")) and "=" in line:
+            k_part = line.split("=", 1)[0].strip()
+            if k_part.lower() == key_low:
+                lines[idx] = f"{key}={value}"
+                key_updated = True
+                break
+
+    if sec_found and not key_updated:
+        if in_target_sec:
+            insert_idx = len(lines)
+            while insert_idx > 0 and not lines[insert_idx - 1].strip():
+                insert_idx -= 1
+        lines.insert(insert_idx, f"{key}={value}")
+    elif not sec_found:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.append(f"[{section}]")
+        lines.append(f"{key}={value}")
+
+    return "\r\n".join(lines) + "\r\n"
+
+
 def manage_ini_file(
     action: str,
     *,
@@ -350,7 +396,7 @@ def manage_ini_file(
     value: str | None = None,
 ) -> dict[str, Any]:
     ini_path = Path(ini_path_override) if ini_path_override else resolve_active_ini_path()[0]
-    cp = configparser.ConfigParser(interpolation=None)
+    cp = configparser.ConfigParser(interpolation=None, strict=False, delimiters=("=",))
     cp.optionxform = str  # type: ignore[assignment]
     if ini_path.is_file():
         cp.read(ini_path, encoding="latin1")
@@ -370,12 +416,10 @@ def manage_ini_file(
             return {"ok": False, "error": "section, key, and value are required for set_ini"}
         before = cp.get(section, key, fallback=None)
         backup = safety.backup_file(ini_path, reason="pre_ini_edit") if safety else None
-        if not cp.has_section(section):
-            cp.add_section(section)
-        cp.set(section, key, str(value))
+        raw_existing = ini_path.read_text(encoding="latin1", errors="replace") if ini_path.is_file() else ""
+        patched_text = _patch_ini_lines(raw_existing, section, key, str(value))
         ini_path.parent.mkdir(parents=True, exist_ok=True)
-        with ini_path.open("w", encoding="latin1") as fh:
-            cp.write(fh, space_around_delimiters=False)
+        ini_path.write_bytes(patched_text.encode("latin1", errors="replace"))
         return {
             "ok": True,
             "ini_path": str(ini_path),

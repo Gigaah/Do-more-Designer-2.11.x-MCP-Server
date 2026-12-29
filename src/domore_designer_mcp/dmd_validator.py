@@ -11,6 +11,21 @@ from .dmd_export_ast import parse_element_doc_line, tokenize_instruction_line
 CAST_RE = re.compile(r"^([A-Za-z]{1,4})(\d+):([A-Za-z0-9]+)$")
 ARRAY_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\[([^\]]*)\]")
 STD_INDEX_RE = re.compile(r"^V(\d+)(?:\+(\d+))?$", re.IGNORECASE)
+UDT_IDENT_CHARS_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+UDT_LAYOUT_RE = re.compile(r"^(-1:-1|\d+:\d+)$")
+UDT_STRING_TYPE_RE = re.compile(r"^STRING(\d+)$")
+
+VALID_UDT_PRIMITIVES = {"BIT", "UBYTE", "SBYTE", "UWORD", "SWORD", "SDWORD", "REAL"}
+NESTABLE_BUILTIN_STRUCTS = {"TIMER", "COUNTER", "PID", "RAMPSOAK", "DRUM", "DATETIME"}
+NON_NESTABLE_BUILTINS = {"AXIS", "PWM", "TDO", "EIP_ADAPTER", "PROGRAM", "TASK", "FILEHANDLE"}
+ALL_BUILTIN_STRUCTS = NESTABLE_BUILTIN_STRUCTS | NON_NESTABLE_BUILTINS | {"STRING"}
+
+VALID_UDT_DISPLAY_FORMATS = {
+    "Native", "Hex/BCD", "Binary", "Octal", "Timer", "IP-Address", "Month",
+    "Day-of-Week", "Seconds-DHMS", "1970-Epoch", "Time-DateTime", "Date-DateTime",
+    "ASCII", "ASCII-Swapped",
+}
+VALID_UDT_DETAILS = {"Short", "Long", "No"}
 
 VALID_REST_FLAGS = {"REST_READONLY", "REST_DISABLED"}
 VALID_SPARK_FLAGS = {"SPARK_DISABLED", "SPARK_READONLY", "SPARK_READWRITE"}
@@ -61,6 +76,33 @@ def validate_mnemonics(
     for_depth = 0
     while_depth = 0
 
+    # UDT_CONFIG state tracking (PrgExtDm.dll :: ExportStruct.cpp rules)
+    declared_udts: dict[str, bool] = {}  # lower_name -> contains_nested_struct
+    cur_udt_name: str | None = None
+    cur_udt_line: int = 0
+    cur_udt_fields: set[str] = set()
+    cur_udt_short_cnt: int = 0
+    cur_udt_has_nested: bool = False
+
+    def _finalize_current_udt() -> None:
+        nonlocal cur_udt_name, cur_udt_fields, cur_udt_short_cnt, cur_udt_has_nested
+        if cur_udt_name is None:
+            return
+        if not cur_udt_fields:
+            _err(cur_udt_line, "UDT_NO_FIELDS", f"User Data Type '{cur_udt_name}' has no Field lines.")
+        elif cur_udt_short_cnt == 0:
+            _err(
+                cur_udt_line,
+                "UDT_NO_SHORT_FIELD",
+                f"None of the fields for User Data Type '{cur_udt_name}' has a Data View Detail of 'Short'. At least 1 field must be 'Short'.",
+                "Set Data View Detail (column 6) to 'Short' on at least one field.",
+            )
+        declared_udts[cur_udt_name.lower()] = cur_udt_has_nested
+        cur_udt_name = None
+        cur_udt_fields = set()
+        cur_udt_short_cnt = 0
+        cur_udt_has_nested = False
+
     for line_no, raw in enumerate(lines, start=1):
         s = raw.strip()
         if not s or s.startswith("//"):
@@ -69,7 +111,10 @@ def validate_mnemonics(
         if s.upper().startswith("#BEGIN"):
             parts = s.split(None, 2)
             sec = parts[1].strip().upper() if len(parts) > 1 else "UNKNOWN"
+            extra = parts[2].strip() if len(parts) > 2 else ""
             in_section = sec
+            if sec in ("UDT_CONFIG", "MEM_CONFIG") and extra:
+                _err(line_no, "SEC_HEADER_EXTRA", f"{sec} section declaration contains extra text ({extra!r}); must be simply '#BEGIN {sec}'.")
             if sec not in ("COMMENT", "FMT_COMMENT"):
                 seen_sections.append(sec)
                 if sec == "SYS_CONFIG" and any(x in seen_sections[:-1] for x in ("DEVICE", "UDT_CONFIG", "MEM_CONFIG", "ELEMENT_DOC")):
@@ -79,11 +124,101 @@ def validate_mnemonics(
             continue
 
         if s.upper() == "#END":
+            if in_section == "UDT_CONFIG":
+                _finalize_current_udt()
             in_section = None
             continue
 
-        # Validate inside sections
-        if in_section in ("SYS_CONFIG", "SYS_CONFIG2", "DEVICE", "UDT_CONFIG", "SUB_CONFIG", "FUNC_CONFIG"):
+        # Validate #BEGIN UDT_CONFIG (PrgExtDm.dll :: ExportStruct.cpp 6-column grammar)
+        if in_section == "UDT_CONFIG":
+            toks_ws = s.split()
+            if toks_ws and toks_ws[0].upper() in ("UDT", "END_UDT"):
+                _err(
+                    line_no,
+                    "UDT_LEGACY_SYNTAX",
+                    f"Invalid directive '{toks_ws[0]}' in #BEGIN UDT_CONFIG; first line must be bare UDT name followed by 6-column comma-separated field lines.",
+                )
+                continue
+            if "," not in s:
+                _finalize_current_udt()
+                uname = s
+                if len(uname) > 16:
+                    _err(line_no, "UDT_NAME_LEN", f"User Data Type Name '{uname}' length is too long ({len(uname)}); maximum length is 16 characters.")
+                if not UDT_IDENT_CHARS_RE.match(uname):
+                    _err(line_no, "UDT_NAME_INVALID", f"User Data Type Name '{uname}' must contain only letters, digits, and underscores and cannot start with a digit.")
+                if uname.upper() in ALL_BUILTIN_STRUCTS:
+                    _err(line_no, "UDT_NAME_COLLISION", f"User Data Type Name '{uname}' collides with a Built-In Structure.")
+                elif uname.lower() in declared_udts:
+                    _err(line_no, "UDT_DUPLICATE", f"Duplicate User Data Type definition '{uname}' in #BEGIN UDT_CONFIG.")
+                cur_udt_name = uname
+                cur_udt_line = line_no
+                cur_udt_fields = set()
+                cur_udt_short_cnt = 0
+                cur_udt_has_nested = False
+            else:
+                if cur_udt_name is None:
+                    _err(line_no, "UDT_MISSING_NAME", "Expecting a line with just the User Data Type name before any Field lines.")
+                    continue
+                cols = [c.strip() for c in s.split(",")]
+                if len(cols) != 6:
+                    _err(
+                        line_no,
+                        "UDT_FIELD_COLS",
+                        f"UDT field line has {len(cols)} column(s); expected 6 comma-separated columns: Field Name, Data Type, Memory Layout, Read/Write, Display Format, Data View Detail.",
+                    )
+                    continue
+                fname, dtype, layout, rw, disp_fmt, detail = cols
+                if not fname or len(fname) > 16:
+                    _err(line_no, "UDT_FIELD_NAME_LEN", f"Field Name '{fname}' length ({len(fname)}) must be 1..16 characters.")
+                elif not UDT_IDENT_CHARS_RE.match(fname):
+                    _err(line_no, "UDT_FIELD_NAME_INVALID", f"Field Name '{fname}' contains invalid characters or starts with a digit.")
+                elif fname.lower() in cur_udt_fields:
+                    _err(line_no, "UDT_DUP_FIELD", f"Duplicate Field Name '{fname}' in UDT '{cur_udt_name}'.")
+                cur_udt_fields.add(fname.lower())
+
+                dt_up = dtype.upper()
+                m_str = UDT_STRING_TYPE_RE.match(dt_up)
+                if dt_up in VALID_UDT_PRIMITIVES:
+                    pass
+                elif dt_up == "STRING":
+                    _err(line_no, "UDT_STRING_LEN", "UDT STRING field requires maximum length (e.g. STRING8 or STRING64, multiple of 4).", "STRING64")
+                    cur_udt_has_nested = True
+                elif m_str:
+                    slen = int(m_str.group(1))
+                    if slen < 4 or slen > 1024 or (slen % 4 != 0):
+                        _err(line_no, "UDT_STRING_LEN", f"STRING length ({slen}) must be between 4 and 1024 and a multiple of 4.")
+                    cur_udt_has_nested = True
+                elif dt_up in NESTABLE_BUILTIN_STRUCTS:
+                    cur_udt_has_nested = True
+                elif dt_up in NON_NESTABLE_BUILTINS:
+                    _err(line_no, "UDT_NON_NESTABLE", f"Built-in structure '{dtype}' cannot be nested inside a User Data Type.")
+                elif dtype.lower() in declared_udts:
+                    if declared_udts[dtype.lower()]:
+                        _err(line_no, "UDT_DEEP_NESTING", f"UDT '{dtype}' already contains a nested structure and cannot be nested inside '{cur_udt_name}' (1-level nesting max).")
+                    cur_udt_has_nested = True
+                else:
+                    _err(
+                        line_no,
+                        "UDT_DATA_TYPE",
+                        f"Invalid UDT field Data Type '{dtype}' (must be BIT, UBYTE, SBYTE, UWORD, SWORD, SDWORD, REAL, STRING<N>, TIMER, or a previously declared flat UDT).",
+                    )
+
+                if not UDT_LAYOUT_RE.match(layout):
+                    _err(line_no, "UDT_LAYOUT", f"Invalid UDT Memory Layout '{layout}' (expected '-1:-1' or '<dword>:<offset>').", "-1:-1")
+                if rw not in ("Read-Write", "Read-Only"):
+                    _err(line_no, "UDT_READWRITE", f"Invalid UDT Read/Write '{rw}' (must be 'Read-Write' or 'Read-Only').", "Read-Write")
+                if disp_fmt not in VALID_UDT_DISPLAY_FORMATS:
+                    _err(line_no, "UDT_DISPLAY_FMT", f"Invalid UDT Display Format '{disp_fmt}'.", "Native")
+                elif dt_up == "REAL" and disp_fmt != "Native":
+                    _err(line_no, "UDT_REAL_DISPLAY_FMT", f"REAL UDT field '{fname}' only supports 'Native' Display Format (got '{disp_fmt}').", "Native")
+                if detail not in VALID_UDT_DETAILS:
+                    _err(line_no, "UDT_DETAIL", f"Invalid UDT Data View Detail '{detail}' (must be 'Short', 'Long', or 'No').", "Short")
+                elif detail == "Short":
+                    cur_udt_short_cnt += 1
+            continue
+
+        # Validate inside other raw sections
+        if in_section in ("SYS_CONFIG", "SYS_CONFIG2", "DEVICE", "SUB_CONFIG", "FUNC_CONFIG"):
             continue
 
         if in_section == "MEM_CONFIG":

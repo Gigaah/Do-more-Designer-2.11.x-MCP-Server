@@ -1,0 +1,63 @@
+================================================================================
+DO-MORE DESIGNER 2.11.2 & BRX PLC MCP SERVER (WINDOWS 11)
+INSTALLER V5.1 -- REVISION NOTES & SHA-256 HASHES
+================================================================================
+Release Date      : 2026-12-28
+Current Version   : V5.1 (Package v5.1.0 -- 92 Tools, 7 KBs, 7 Resources, 4 Prompts)
+Installer File    : DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
+Privilege Model   : Standard User (Medium Integrity / Zero UAC Elevation Required)
+Target Platform   : Windows 11 (64-bit) + AutomationDirect Do-more Designer 2.11.2
+Upgrade Behavior  : Automatically detects & upgrades existing %LOCALAPPDATA%\DoMore-Designer-MCP
+                    and safely merges 'domore-designer-brx' (HTTP port 8765) alongside EA7 & EA9
+================================================================================
+
+CURRENT RELEASE (V5.1) SHA-256 CHECKSUMS
+----------------------------------------
+089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2  DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
+  File Size                  : 272,751 bytes
+  Embedded Payload SHA-256   : dd369f61f40b61f498a2e7b9632bbd2c81895290011950eca6260ba269c4dcb7
+  Embedded Payload Size      : 197,646 bytes (43 bundled files)
+
+Windows PowerShell Verification Command:
+  Get-FileHash .\DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd -Algorithm SHA256
+
+--------------------------------------------------------------------------------
+VERSION 5.1 (2026-12-28) -- Zero-Touch Patches 1-7 across All 4 Control Planes
+--------------------------------------------------------------------------------
+File Names & SHA-256 Hashes:
+  * DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd (272,751 bytes)
+      SHA-256          : 089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2
+      Embedded Payload : dd369f61f40b61f498a2e7b9632bbd2c81895290011950eca6260ba269c4dcb7
+  * DoMore-Designer-2.11.x-MCP-InstallerV5.1-Revision-Notes--And-SHA256-Hashes.txt
+  * Standalone .zip    : Retired (single-file .cmd only)
+
+Changes in V5.1 (Zero-Touch Hardening across 92 Tools, 7 Resources, 4 Prompts):
+  1. Renamed 9 tools exceeding 40 characters so all 92 tools satisfy Antigravity
+     64-char host function limit (mcp_domore-designer-brx_<tool_name> <= 64).
+  2. Added dynamic DoMoreController.resolve_active_plc_target() enforcing
+     confirm_live_plc=True on non-simulator targets while allowing zero-touch MySim.
+  3. Fixed #BEGIN UDT_CONFIG 6-column grammar (PrgExtDm.dll :: ExportStruct.cpp)
+     in patch_project_export and validate_mnemonics.
+  4. Fixed VirtualStore DmDesigner2_11.INI parser (strict=False, '=' delimiter,
+     line-level patching), AST replace disk persistence, and Plane 1 UDT/IIoT apply.
+  5. Hardened Windows 11 24H2 file dialogs, create/open/save_as/import lifecycle,
+     Plane 2 SystemConfigDriver & dialog drivers, Plane 3 online connect/debug/views,
+     asyncua 3.x OPC UA NodeId/DataValue read/write, and live DmSim I/O + PID control.
+
+--------------------------------------------------------------------------------
+PRIOR RELEASE SHA-256 ARCHIVE (V5.0 -> V1.0)
+--------------------------------------------------------------------------------
+  * V5.0 (2026-12-28) DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd
+      SHA-256 : 2cde2836b13edbcb0421a1eac5bc74405f5c6f2fae525309b913b936bf6dbebe
+  * V4.3 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.3.cmd
+      SHA-256 : 39dc7d099281dbcc77101eeac94c9b3f0e7b51433a45ed6a621d4453b58fb289
+  * V4.2 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.2.cmd
+      SHA-256 : ed26ea6d376c7f4f71fe8ccb43f0565304546f51dbbfe31da80a2e6d70ec070c
+  * V4.1 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.1.cmd
+      SHA-256 : d6a4a799326d53d51e08d3fa7df0ff2020acc1f87a05904cc4187172ceb0b7bb
+  * V4.0 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.0.cmd
+      SHA-256 : e93dbd3bcc1b26bbe81b8b4ce8332432a0787d5d1c7e34891ca1b171639998cc
+  * V3.0 (2026-12-25) DoMore-Designer-2.11.x-MCP-Installer.cmd
+      SHA-256 : 6cc41d93fbb424ff27af4f78630fb3335e599015c29b99b720e5f438e535a743
+  * V2.0 (2026-12-25) DoMore-Designer-2.11.x-MCP-Installer.cmd
+      SHA-256 : ca47f35a9941d0f58b604f0b11f871642825b2147b0df2d25069a6d49c55638b

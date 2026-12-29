@@ -89,6 +89,31 @@ def test_live_dmsim_and_loopback_e2e(tmp_path: Path) -> None:
         rd_mc = plc_modbus_client("read", host="127.0.0.1", area="MC", address=1, count=1)
         assert rd_mc["ok"] is True and rd_mc["values"] == [True]
 
+        # Patch 7B: Verify FC16 multi-register float32 round-trip on DmSim (both big-endian & word_swap)
+        wr_f32 = plc_modbus_client("write", host="127.0.0.1", area="MHR", address=100, codec="float32", values=[375.5], safety=ctrl.safety)
+        assert wr_f32["ok"] is True
+        rd_f32 = plc_modbus_client("read", host="127.0.0.1", area="MHR", address=100, count=1, codec="float32")
+        assert rd_f32["ok"] is True and abs(rd_f32["values"][0] - 375.5) < 1e-3
+
+        wr_f32_sw = plc_modbus_client("write", host="127.0.0.1", area="MHR", address=102, codec="float32", word_swap=True, values=[375.5], safety=ctrl.safety)
+        assert wr_f32_sw["ok"] is True
+        rd_f32_sw = plc_modbus_client("read", host="127.0.0.1", area="MHR", address=102, count=1, codec="float32", word_swap=True)
+        assert rd_f32_sw["ok"] is True and abs(rd_f32_sw["values"][0] - 375.5) < 1e-3
+
+        # Patch 7C: Drive live DmSim X0, WX0, PID Process Simulator (IDD=130), and read back outputs
+        sim_io = ctrl.control_simulator("set_inputs", discrete_inputs={"X0": True, "X1": False}, analog_inputs={"WX0": 2048})
+        assert sim_io["ok"] is True
+        assert sim_io["outputs"]["X"]["X0"] is True
+        assert sim_io["outputs"]["WX"]["WX0"] == 2048
+
+        sim_pid = ctrl.control_simulator(
+            "configure_pid_sim",
+            pid_sim_config={"dead_time": 2, "time_constant": 10, "noise": 0.05, "enabled": True},
+        )
+        assert sim_pid["ok"] is True
+        # Leave manual WX0 unlocked in DmSim.STATE after verifying PID Simulator dialog
+        assert ctrl.control_simulator("configure_pid_sim", pid_sim_config={"enabled": False})["ok"] is True
+
         # 4. Verify DmDesigner.exe (if running) has zero modal leaks
         win = ctrl.find_designer_window()
         if win is not None:

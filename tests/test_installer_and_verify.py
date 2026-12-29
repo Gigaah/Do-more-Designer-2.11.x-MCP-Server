@@ -81,6 +81,33 @@ def test_full_verification_live_92_tool_selftest() -> None:
     assert by_name["mcp_stdio_selftest"]["prompts"] == 4
 
 
+def test_all_92_tool_names_satisfy_antigravity_64_char_limit() -> None:
+    import asyncio
+
+    from domore_designer_mcp.server import mcp
+
+    tools = asyncio.run(mcp.list_tools())
+    assert len(tools) == 92
+    assert all(len("mcp_domore-designer-brx_" + t.name) <= 64 for t in tools), [
+        (t.name, len("mcp_domore-designer-brx_" + t.name))
+        for t in tools
+        if len("mcp_domore-designer-brx_" + t.name) > 64
+    ]
+    tool_names = {t.name for t in tools}
+    for renamed in (
+        "dmd_configure_project_options",
+        "dmd_configure_analog_and_temp",
+        "dmd_configure_tdo_and_camming",
+        "dmd_configure_hw_interrupt_triggers",
+        "dmd_configure_modbus_and_peerlink",
+        "dmd_configure_eth_security_whitelists",
+        "dmd_manage_code_blocks_and_order",
+        "dmd_manage_element_docs_and_consts",
+        "dmd_control_blocks_and_stages_online",
+    ):
+        assert renamed in tool_names, f"Missing renamed tool: {renamed}"
+
+
 def test_single_file_cmd_bundle_integrity(tmp_path: Path) -> None:
     repo_root = Path(__file__).resolve().parent.parent
     sys.path.insert(0, str(repo_root / "scripts"))

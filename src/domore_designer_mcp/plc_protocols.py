@@ -277,7 +277,12 @@ async def plc_opcua_client(
     confirm_live_plc: bool = False,
     safety: SafetyManager | None = None,
 ) -> dict[str, Any]:
-    from asyncua import Client
+    from asyncua import Client, ua
+
+    def _get_node(cli: Client, nid: Any) -> Any:
+        if isinstance(nid, str):
+            return cli.get_node(ua.NodeId.from_string(nid))
+        return cli.get_node(nid)
 
     act = action.strip().lower()
     if act == "write" and safety is not None:
@@ -294,19 +299,48 @@ async def plc_opcua_client(
             return {"ok": True, "endpoints": [str(e.EndpointUrl) for e in eps], "nodes": [], "values": {}}
         async with client:
             if act == "browse":
-                root = client.nodes.objects
-                children = await root.get_children()
-                nodes = [{"node_id": c.nodeid.to_string(), "browse_name": (await c.read_browse_name()).Name} for c in children]
+                target_nodes = [_get_node(client, n) for n in node_ids] if node_ids else [client.nodes.objects]
+                nodes: list[dict[str, str]] = []
+                for parent in target_nodes:
+                    children = await parent.get_children()
+                    for c in children:
+                        nodes.append({"node_id": c.nodeid.to_string(), "browse_name": (await c.read_browse_name()).Name})
                 return {"ok": True, "endpoints": [], "nodes": nodes, "values": {}}
             if act == "read":
                 vals: dict[str, Any] = {}
                 for nid in node_ids or []:
-                    vals[nid] = await client.get_node(nid).read_value()
+                    vals[str(nid)] = await _get_node(client, nid).read_value()
                 return {"ok": True, "endpoints": [], "nodes": [], "values": vals}
             if act == "write" and node_ids:
-                await client.get_node(node_ids[0]).write_value(value)
-                return {"ok": True, "endpoints": [], "nodes": [], "values": {node_ids[0]: value}}
-        return {"ok": False, "error": f"Unsupported OPC UA action: {action}"}
+                written: dict[str, Any] = {}
+                for nid in node_ids:
+                    node = _get_node(client, nid)
+                    vtype = await node.read_data_type_as_variant_type()
+                    coerced = value
+                    if vtype in (ua.VariantType.Float, ua.VariantType.Double) and isinstance(value, (int, float)) and not isinstance(value, bool):
+                        coerced = float(value)
+                    elif (
+                        vtype
+                        in (
+                            ua.VariantType.Int16,
+                            ua.VariantType.UInt16,
+                            ua.VariantType.Int32,
+                            ua.VariantType.UInt32,
+                            ua.VariantType.Int64,
+                            ua.VariantType.UInt64,
+                            ua.VariantType.Byte,
+                            ua.VariantType.SByte,
+                        )
+                        and isinstance(value, (int, float))
+                        and not isinstance(value, bool)
+                    ):
+                        coerced = int(value)
+                    elif vtype == ua.VariantType.Boolean:
+                        coerced = bool(value)
+                    await node.write_attribute(ua.AttributeIds.Value, ua.DataValue(ua.Variant(coerced, vtype)))
+                    written[str(nid)] = await node.read_value()
+                return {"ok": True, "endpoints": [], "nodes": [], "values": written}
+        return {"ok": False, "error": f"Unsupported OPC UA action: {action}", "endpoints": [], "nodes": [], "values": {}}
     except Exception as exc:
         return {"ok": False, "error": str(exc), "endpoints": [], "nodes": [], "values": {}}
 

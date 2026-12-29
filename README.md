@@ -1,9 +1,9 @@
-# Do-more Designer 2.11.2 & BRX PLC MCP Server (`V5.0` / `v5.0.0`)
+# Do-more Designer 2.11.2 & BRX PLC MCP Server (`V5.1` / `v5.1.0`)
 
 Production-grade Windows 11 Model Context Protocol (MCP) server and single-file SmartInstaller for AutomationDirect / Host Engineering **Do-more Designer 2.11.2** (`v2.11.2.75`), the **BRX PLC Family** (`BX-DM1` / `BX-DM1E`, 7 POMs, 190 `BX-*` catalog models), and **Do-more Simulator (`DmSim.exe`)**.
 
-## One-Click Windows 11 SmartInstaller (`V5.0`)
-1. Download **`dist/DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd`** (or from the [latest GitHub Release](https://github.com/Gigaah/Do-more-Designer-2.11.x-MCP-Server/releases/latest)).
+## One-Click Windows 11 SmartInstaller (`V5.1`)
+1. Download **`dist/DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd`** (or from the [latest GitHub Release](https://github.com/Gigaah/Do-more-Designer-2.11.x-MCP-Server/releases/latest)).
 2. Double-click it — zero UAC elevation required. It automatically:
    - Verifies Windows 11 Build 22000+, Do-more Designer 2.11.x PE version, companions (`DmSim.exe`, `DMLoader.exe`, `DmLogger.exe`, `CSMainDm.exe`, `NetEdit3.exe`), VirtualStore INI, and UIPI alignment.
    - Auto-acquires missing Visual C++ Runtime and Python 3.12 if needed.
@@ -22,11 +22,17 @@ Production-grade Windows 11 Model Context Protocol (MCP) server and single-file 
   3. **Plane 3**: Online IDE commissioning views, Debug View, Forces, PID Auto-Tune, 6 Protocol Monitors, `@RamFS`/`@SDCardFS`, `Image.bin`, `DMLoader`, Firmware/`NetEdit3`.
   4. **Plane 4**: Headless wire protocols (BRX HTTP `/data/json` REST, Modbus/TCP, OPC UA, MQTT/Sparkplug B, DmLogger UDP 29298, loopback TCP/UDP/HTTP/FTP harnesses) & `DmSim.exe`.
 
+## What's New in `V5.1` (`v5.1.0` — Zero-Touch Hardening)
+- **92/92 Host Function Limit Compliance**: Shortened 9 oversized tool names so every `mcp_domore-designer-brx_<tool_name>` satisfies `<= 64` characters.
+- **Dynamic PLC Target Safety Interlock**: `DoMoreController.resolve_active_plc_target()` permits zero-touch `confirm_live_plc=False` writes **only** when actively online with `MySim`/`DmSim`, enforcing `SafetyViolationError` on physical PLCs or offline sessions.
+- **Strict `#BEGIN UDT_CONFIG` 6-Column Grammar & CRLF Fidelity**: Matches `PrgExtDm.dll :: ExportStruct.cpp` (`FieldName, DataType, MemoryLayout, ReadWrite, DisplayFormat, DataViewDetail`) and repairs VirtualStore `DmDesigner2_11.INI` Windows path parsing.
+- **Zero-Touch Windows 11 24H2 & Plane 2/3 Dialog Drivers**: Background-safe UIA `TaskDialog` (`Confirm Save As`) overwrite acknowledgments, `SystemConfigDriver` (`IDD=20202`) with `exclude_hwnd` sub-dialog synchronization, `IDD=9001` Data Block creation, C-more/Doc CSV/DMLoader `.DLI`/PDF documentation generators, online `MySim` connection sync (`IDD=6726`), `asyncua` 3.x OPC UA typed writes, Modbus FC16 `float32`, and live `DmSim.exe` I/O + PID Process Simulator control.
+
 ## Developer Quick Start
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -e ".[dev]"
 .\.venv\Scripts\python.exe scripts\extract_domore_kb.py
 .\.venv\Scripts\python.exe -m domore_designer_mcp.installer_verify
-.\.venv\Scripts\pytest.exe tests\test_installer_and_verify.py tests\test_kb_integrity.py tests\test_export_ast_and_validator.py tests\test_csv_mdp_eds.py -v
+.\.venv\Scripts\pytest.exe tests -v
 ```

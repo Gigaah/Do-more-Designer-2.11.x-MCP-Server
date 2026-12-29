@@ -43,6 +43,118 @@ BLOCK_TYPE_DELIMITERS: dict[str, tuple[str, str]] = {
 
 PLC_HEADER_RE = re.compile(r"^PLC[\s\t]+(\S.*?)\s*$", re.IGNORECASE)
 SYMBOLIC_CONST_RE = re.compile(r"^(SC|UN)\d+$", re.IGNORECASE)
+UDT_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,15}$")
+
+UDT_TYPE_ALIASES: dict[str, str] = {
+    "BOOL": "BIT",
+    "BOOLEAN": "BIT",
+    "BYTE": "UBYTE",
+    "UINT8": "UBYTE",
+    "INT8": "SBYTE",
+    "WORD": "UWORD",
+    "UINT": "UWORD",
+    "UINT16": "UWORD",
+    "INT": "SWORD",
+    "INT16": "SWORD",
+    "DINT": "SDWORD",
+    "INT32": "SDWORD",
+    "DWORD": "SDWORD",
+    "UDWORD": "SDWORD",
+    "UINT32": "SDWORD",
+    "FLOAT": "REAL",
+    "FLOAT32": "REAL",
+}
+
+
+def normalize_udt_field_type(raw_type: str, string_max_len: int | None = None) -> str:
+    """Normalize common PLC type aliases to strict Do-more 2.11 UDT_CONFIG Data Types."""
+    t = str(raw_type or "SDWORD").strip()
+    tu = t.upper()
+    if tu in UDT_TYPE_ALIASES:
+        return UDT_TYPE_ALIASES[tu]
+    if tu == "STRING":
+        slen = int(string_max_len or 64)
+        slen = max(4, min(1024, ((slen + 3) // 4) * 4))
+        return f"STRING{slen}"
+    m_str = re.match(r"^STRING(\d+)$", tu)
+    if m_str:
+        return f"STRING{m_str.group(1)}"
+    if tu in {"BIT", "UBYTE", "SBYTE", "UWORD", "SWORD", "SDWORD", "REAL", "TIMER", "COUNTER", "PID", "RAMPSOAK", "DRUM", "DATETIME"}:
+        return tu
+    return t
+
+
+def parse_udt_config_blocks(lines: list[str]) -> list[dict[str, Any]]:
+    """Parse #BEGIN UDT_CONFIG lines into structured [{name, fields, raw_lines}] blocks."""
+    blocks: list[dict[str, Any]] = []
+    cur: dict[str, Any] | None = None
+    for raw in lines:
+        s = raw.strip()
+        if not s or s.startswith("//"):
+            continue
+        # Handle legacy \tUDT\t syntax gracefully if encountered while migrating
+        toks = s.split()
+        if len(toks) >= 2 and toks[0].upper() == "UDT":
+            cur = {"name": toks[1], "fields": []}
+            blocks.append(cur)
+            continue
+        if toks and toks[0].upper() == "END_UDT":
+            cur = None
+            continue
+        if "," not in s:
+            cur = {"name": s, "fields": []}
+            blocks.append(cur)
+        else:
+            if cur is None:
+                continue
+            cols = [c.strip() for c in s.split(",")]
+            cur["fields"].append(
+                {
+                    "name": cols[0] if len(cols) > 0 else "",
+                    "data_type": cols[1] if len(cols) > 1 else "SDWORD",
+                    "memory_layout": cols[2] if len(cols) > 2 else "-1:-1",
+                    "read_write": cols[3] if len(cols) > 3 else "Read-Write",
+                    "display_format": cols[4] if len(cols) > 4 else "Native",
+                    "data_view_detail": cols[5] if len(cols) > 5 else "Short",
+                }
+            )
+    return blocks
+
+
+def format_udt_block_lines(udt: dict[str, Any]) -> list[str]:
+    """Emit strict PrgExtDm.dll :: ExportStruct.cpp 6-column #BEGIN UDT_CONFIG lines for one UDT."""
+    uname = str(udt["name"]).strip()
+    raw_fields = list(udt.get("fields", []))
+    formatted_fields: list[list[str]] = []
+    has_short = False
+
+    for fld in raw_fields:
+        fname = str(fld["name"]).strip()
+        dtype = normalize_udt_field_type(str(fld.get("data_type", "SDWORD")), fld.get("string_max_len"))
+        layout = str(fld.get("memory_layout", "-1:-1")).strip() or "-1:-1"
+        rw_raw = str(fld.get("read_write", "")).strip().lower()
+        if fld.get("read_only") is True or rw_raw in ("read-only", "readonly", "read_only", "ro"):
+            rw = "Read-Only"
+        else:
+            rw = "Read-Write"
+        disp_raw = str(fld.get("display_format", "Native")).strip() or "Native"
+        disp = "Native" if dtype == "REAL" else disp_raw
+        det_raw = str(fld.get("data_view_detail", "Short")).strip().lower()
+        detail = {"short": "Short", "long": "Long", "no": "No"}.get(det_raw, "Short")
+        if detail == "Short":
+            has_short = True
+        formatted_fields.append([fname, dtype, layout, rw, disp, detail])
+
+    if formatted_fields and not has_short:
+        formatted_fields[0][5] = "Short"
+
+    out = [
+        uname,
+        "// Field Name, Data Type, Memory Layout, Read/Write, Display Format, Data View Detail",
+    ]
+    for cols in formatted_fields:
+        out.append(", ".join(cols))
+    return out
 
 
 def tokenize_instruction_line(line: str) -> list[str]:
@@ -416,6 +528,7 @@ def patch_project_export(
     add_or_replace_blocks: dict[str, dict[str, Any]] | None = None,
     delete_blocks: list[str] | None = None,
     add_udts: list[dict[str, Any]] | None = None,
+    delete_udts: list[str] | None = None,
     add_mem_entries: list[dict[str, Any]] | None = None,
     upsert_element_docs: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
@@ -453,17 +566,29 @@ def patch_project_export(
             else:
                 ast.code_blocks.append(new_blk)
 
-    if add_udts:
-        udt_sec = ast.sections.setdefault("UDT_CONFIG", RawSection(name="UDT_CONFIG"))
-        for udt in add_udts:
-            uname = udt["name"]
-            fields = udt.get("fields", [])
-            udt_sec.lines.append(f"\tUDT\t{uname}")
-            for fld in fields:
-                udt_sec.lines.append(
-                    f"\t\t{fld['name']}\t{fld.get('data_type', 'SDWORD')}\t{fld.get('count', 1)}"
-                )
-            udt_sec.lines.append(f"\tEND_UDT\t{uname}")
+    if add_udts or delete_udts:
+        existing_udt_lines = ast.sections["UDT_CONFIG"].lines if "UDT_CONFIG" in ast.sections else []
+        parsed_udts = parse_udt_config_blocks(existing_udt_lines)
+        del_udt_set = {u.strip().lower() for u in (delete_udts or [])}
+        if del_udt_set:
+            parsed_udts = [u for u in parsed_udts if str(u["name"]).strip().lower() not in del_udt_set]
+        by_uname = {str(u["name"]).strip().lower(): i for i, u in enumerate(parsed_udts)}
+        for udt in add_udts or []:
+            ukey = str(udt["name"]).strip().lower()
+            if ukey in by_uname:
+                parsed_udts[by_uname[ukey]] = udt
+            else:
+                by_uname[ukey] = len(parsed_udts)
+                parsed_udts.append(udt)
+        if parsed_udts:
+            new_udt_lines: list[str] = []
+            for idx_u, udt_item in enumerate(parsed_udts):
+                if idx_u > 0:
+                    new_udt_lines.append("")
+                new_udt_lines.extend(format_udt_block_lines(udt_item))
+            ast.sections["UDT_CONFIG"] = RawSection(name="UDT_CONFIG", lines=new_udt_lines)
+        else:
+            ast.sections.pop("UDT_CONFIG", None)
 
     if add_mem_entries:
         mem_sec = ast.sections.setdefault("MEM_CONFIG", RawSection(name="MEM_CONFIG"))
@@ -495,7 +620,7 @@ def patch_project_export(
     out_text = ast.to_text()
     out_p = Path(output_txt_path)
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(out_text, encoding="utf-8")
+    out_p.write_text(out_text, encoding="utf-8", newline="")
 
     # Verify SYS_CONFIG preserved byte-for-byte
     preserved_sys = True
@@ -518,6 +643,8 @@ def search_and_xref_ast(
     *,
     action: str = "xref",
     replace_with: str | None = None,
+    persist_path: str | Path | None = None,
+    safety: Any = None,
 ) -> dict[str, Any]:
     """Search, replace, or build cross-reference/usage map over a parsed DoMoreProjectAST."""
     target = element_or_instruction.strip()
@@ -551,11 +678,24 @@ def search_and_xref_ast(
                     if action == "replace" and replace_with is not None:
                         rung.instructions[l_idx] = rx.sub(replace_with, line)
 
+    persisted = False
+    backup_path: str | None = None
+    if action == "replace" and replace_with is not None and persist_path is not None:
+        out_p = Path(persist_path)
+        if safety is not None and out_p.is_file():
+            backup_path = safety.backup_file(out_p, reason="pre_ast_replace")
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(ast.to_text(), encoding="utf-8", newline="")
+        persisted = True
+
     conflicts = ["Multiple write instructions detected for target element"] if writes > 1 else []
     return {
         "ok": True,
         "action": action,
         "target": target,
+        "replace_with": replace_with if action == "replace" else None,
+        "persisted": persisted,
+        "backup_path": backup_path,
         "hit_count": len(hits),
         "hits": hits[:200],
         "usage_summary": {"reads": reads, "writes": writes},

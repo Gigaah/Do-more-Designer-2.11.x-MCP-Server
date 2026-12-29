@@ -88,10 +88,30 @@ def test_mdp_and_eds_profiles(tmp_path: Path) -> None:
 
 def test_ini_read_and_isolated_write(tmp_path: Path) -> None:
     tmp_ini = tmp_path / "DmDesigner2_11.INI"
-    tmp_ini.write_text("[OPTIONS]\r\nAutoSaveExport=0\r\n", encoding="latin1")
+    raw_content = (
+        "[OPTIONS]\r\n"
+        ";Keep comments intact\r\n"
+        "AutoSaveExport=0\r\n"
+        "\r\n"
+        "[PROJECTS]\r\n"
+        r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects\test.dmd=1" + "\r\n"
+        r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects\Sencorp_303300297_BRX.dmd=1" + "\r\n"
+    )
+    tmp_ini.write_text(raw_content, encoding="latin1")
+    rd_all = manage_ini_file("read_ini", ini_path_override=str(tmp_ini))
+    assert rd_all["ok"] is True
+    assert len(rd_all["after"]["PROJECTS"]) == 2
+
     res = manage_ini_file("set_ini", ini_path_override=str(tmp_ini), section="OPTIONS", key="AutoSaveExport", value="1")
     assert res["ok"] is True
     assert res["before"] == "0"
     assert res["after"] == "1"
-    rd = manage_ini_file("read_ini", ini_path_override=str(tmp_ini), section="OPTIONS", key="AutoSaveExport")
-    assert rd["after"] == "1"
+
+    updated_raw = tmp_ini.read_text(encoding="latin1")
+    assert ";Keep comments intact" in updated_raw
+    assert r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects\test.dmd=1" in updated_raw
+    assert r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects\Sencorp_303300297_BRX.dmd=1" in updated_raw
+
+    # Also verify reading real VirtualStore / system DmDesigner2_11.INI never raises DuplicateOptionError
+    live_ini = manage_ini_file("read_ini")
+    assert live_ini["ok"] is True
