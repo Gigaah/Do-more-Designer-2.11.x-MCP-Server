@@ -349,6 +349,200 @@ async def plc_opcua_client(
 # Tool [90] Headless MQTT & Sparkplug B Harness (paho-mqtt -> BX-P-SPARK)
 # ---------------------------------------------------------------------------
 
+# Sparkplug B (spBv1.0) Metric datatypes (Eclipse Tahu sparkplug_b.proto)
+SPB_DATATYPES: dict[int, str] = {
+    1: "Int8", 2: "Int16", 3: "Int32", 4: "Int64", 5: "UInt8", 6: "UInt16", 7: "UInt32", 8: "UInt64",
+    9: "Float", 10: "Double", 11: "Boolean", 12: "String", 13: "DateTime", 14: "Text", 15: "UUID",
+    16: "DataSet", 17: "Bytes", 18: "File", 19: "Template",
+}
+_SPB_SIGNED_BITS = {1: 8, 2: 16, 3: 32, 4: 64}
+
+
+class SparkplugDecodeError(ValueError):
+    """Raised when an MQTT payload is not a valid Sparkplug B protobuf Payload."""
+
+
+def resolve_sparkplug_topic(action: str, group_id: str | None, node_id: str | None, topic: str | None) -> str:
+    """Return a valid MQTT topic / subscription filter for the harness action.
+
+    - Explicit ``topic`` always wins.
+    - ``send_ncmd`` with group/node -> ``spBv1.0/<group>/NCMD/<node>`` (publish topic, no wildcards).
+    - Listen with group/node -> ``spBv1.0/<group>/+/<node>/#`` (all message types for that Edge Node and
+      its Devices). ``#`` is only legal as the final level, so it can never sit between group and node.
+    - Listen with group only -> ``spBv1.0/<group>/#``; otherwise ``spBv1.0/#``.
+    """
+    if topic:
+        return topic
+    act = action.strip().lower()
+    if group_id and node_id:
+        if act == "send_ncmd":
+            return f"spBv1.0/{group_id}/NCMD/{node_id}"
+        return f"spBv1.0/{group_id}/+/{node_id}/#"
+    if group_id:
+        return f"spBv1.0/{group_id}/#"
+    return "spBv1.0/#"
+
+
+def _pb_varint(buf: bytes, pos: int) -> tuple[int, int]:
+    result = 0
+    shift = 0
+    while True:
+        if pos >= len(buf):
+            raise SparkplugDecodeError("truncated varint")
+        b = buf[pos]
+        pos += 1
+        result |= (b & 0x7F) << shift
+        if not b & 0x80:
+            return result, pos
+        shift += 7
+        if shift > 63:
+            raise SparkplugDecodeError("varint too long")
+
+
+def _pb_fields(buf: bytes) -> list[tuple[int, int, Any]]:
+    """Split a protobuf message into (field_number, wire_type, raw_value) tuples."""
+    out: list[tuple[int, int, Any]] = []
+    pos = 0
+    while pos < len(buf):
+        key, pos = _pb_varint(buf, pos)
+        fno, wt = key >> 3, key & 0x07
+        if fno == 0:
+            raise SparkplugDecodeError("field number 0")
+        if wt == 0:
+            val, pos = _pb_varint(buf, pos)
+        elif wt == 1:
+            if pos + 8 > len(buf):
+                raise SparkplugDecodeError("truncated fixed64")
+            val, pos = buf[pos : pos + 8], pos + 8
+        elif wt == 2:
+            ln, pos = _pb_varint(buf, pos)
+            if pos + ln > len(buf):
+                raise SparkplugDecodeError("truncated length-delimited field")
+            val, pos = buf[pos : pos + ln], pos + ln
+        elif wt == 5:
+            if pos + 4 > len(buf):
+                raise SparkplugDecodeError("truncated fixed32")
+            val, pos = buf[pos : pos + 4], pos + 4
+        else:
+            raise SparkplugDecodeError(f"unsupported wire type {wt}")
+        out.append((fno, wt, val))
+    return out
+
+
+def _to_signed(val: int, bits: int) -> int:
+    val &= (1 << bits) - 1
+    return val - (1 << bits) if val & (1 << (bits - 1)) else val
+
+
+def _decode_metric(buf: bytes) -> dict[str, Any]:
+    m: dict[str, Any] = {"name": None, "alias": None, "timestamp": None, "datatype": None, "datatype_name": None, "is_null": False, "value": None}
+    raw_value: tuple[int, Any] | None = None
+    for fno, _wt, val in _pb_fields(buf):
+        if fno == 1:
+            m["name"] = bytes(val).decode("utf-8", errors="replace")
+        elif fno == 2:
+            m["alias"] = val
+        elif fno == 3:
+            m["timestamp"] = val
+        elif fno == 4:
+            m["datatype"] = val
+            m["datatype_name"] = SPB_DATATYPES.get(val, f"Unknown({val})")
+        elif fno == 7:
+            m["is_null"] = bool(val)
+        elif 10 <= fno <= 16:
+            raw_value = (fno, val)
+    if raw_value is not None and not m["is_null"]:
+        fno, val = raw_value
+        dt = m["datatype"] or 0
+        if fno in (10, 11):  # int_value (uint32) / long_value (uint64)
+            m["value"] = _to_signed(val, _SPB_SIGNED_BITS[dt]) if dt in _SPB_SIGNED_BITS else val
+        elif fno == 12:
+            m["value"] = struct.unpack("<f", val)[0]
+        elif fno == 13:
+            m["value"] = struct.unpack("<d", val)[0]
+        elif fno == 14:
+            m["value"] = bool(val)
+        elif fno == 15:
+            m["value"] = bytes(val).decode("utf-8", errors="replace")
+        elif fno == 16:
+            m["value"] = bytes(val).hex()
+    return m
+
+
+def decode_sparkplug_payload(raw: bytes) -> dict[str, Any]:
+    """Decode a Sparkplug B (spBv1.0) protobuf ``Payload`` (timestamp, metrics[], seq, uuid)."""
+    payload: dict[str, Any] = {"timestamp": None, "seq": None, "uuid": None, "metrics": []}
+    for fno, wt, val in _pb_fields(raw):
+        if fno == 1 and wt == 0:
+            payload["timestamp"] = val
+        elif fno == 2 and wt == 2:
+            payload["metrics"].append(_decode_metric(bytes(val)))
+        elif fno == 3 and wt == 0:
+            payload["seq"] = val
+        elif fno == 4 and wt == 2:
+            payload["uuid"] = bytes(val).decode("utf-8", errors="replace")
+        elif fno == 5:
+            continue  # opaque body
+        else:
+            raise SparkplugDecodeError(f"unexpected Payload field {fno} (wire type {wt})")
+    return payload
+
+
+def _pb_key(fno: int, wt: int) -> bytes:
+    return _pb_enc_varint((fno << 3) | wt)
+
+
+def _pb_enc_varint(val: int) -> bytes:
+    val &= (1 << 64) - 1
+    out = bytearray()
+    while True:
+        b = val & 0x7F
+        val >>= 7
+        if val:
+            out.append(b | 0x80)
+        else:
+            out.append(b)
+            return bytes(out)
+
+
+def _pb_len(fno: int, data: bytes) -> bytes:
+    return _pb_key(fno, 2) + _pb_enc_varint(len(data)) + data
+
+
+def _encode_metric(name: str, value: Any, ts_ms: int) -> bytes:
+    body = _pb_len(1, name.encode("utf-8")) + _pb_key(3, 0) + _pb_enc_varint(ts_ms)
+    if isinstance(value, bool):
+        body += _pb_key(4, 0) + _pb_enc_varint(11) + _pb_key(14, 0) + _pb_enc_varint(int(value))
+    elif isinstance(value, int):
+        if -(2**31) <= value < 2**31:
+            body += _pb_key(4, 0) + _pb_enc_varint(3) + _pb_key(10, 0) + _pb_enc_varint(value & 0xFFFFFFFF)
+        else:
+            body += _pb_key(4, 0) + _pb_enc_varint(4) + _pb_key(11, 0) + _pb_enc_varint(value)
+    elif isinstance(value, float):
+        body += _pb_key(4, 0) + _pb_enc_varint(10) + _pb_key(13, 1) + struct.pack("<d", value)
+    elif value is None:
+        body += _pb_key(7, 0) + _pb_enc_varint(1)
+    else:
+        body += _pb_key(4, 0) + _pb_enc_varint(12) + _pb_len(15, str(value).encode("utf-8"))
+    return body
+
+
+def encode_sparkplug_payload(metrics: dict[str, Any], *, seq: int | None = None, timestamp_ms: int | None = None) -> bytes:
+    """Encode ``{metric_name: value}`` into a Sparkplug B protobuf ``Payload`` (bool/int/float/str/None)."""
+    ts = int(time.time() * 1000) if timestamp_ms is None else int(timestamp_ms)
+    out = _pb_key(1, 0) + _pb_enc_varint(ts)
+    for name, value in metrics.items():
+        out += _pb_len(2, _encode_metric(str(name), value, ts))
+    if seq is not None:
+        out += _pb_key(3, 0) + _pb_enc_varint(int(seq) % 256)
+    return out
+
+
+def _is_sparkplug_data_topic(topic: str) -> bool:
+    parts = topic.split("/")
+    return len(parts) >= 4 and parts[0] == "spBv1.0" and parts[2] in {"NBIRTH", "NDEATH", "DBIRTH", "DDEATH", "NDATA", "DDATA", "NCMD", "DCMD"}
+
+
 def plc_mqtt_sparkplug_harness(
     action: str,
     broker_host: str,
@@ -366,40 +560,77 @@ def plc_mqtt_sparkplug_harness(
     import paho.mqtt.client as mqtt
 
     act = action.strip().lower()
+    if act not in ("listen", "subscribe", "publish_mqtt", "send_ncmd"):
+        return {"ok": False, "error": f"Unsupported MQTT action: {action} (use listen, publish_mqtt, or send_ncmd)", "messages": [], "decoded_metrics": []}
+    if act == "send_ncmd" and not topic and not (group_id and node_id):
+        return {"ok": False, "error": "send_ncmd requires group_id and node_id (or an explicit topic)", "messages": [], "decoded_metrics": []}
     if act in ("publish_mqtt", "send_ncmd") and safety is not None:
         safety.check_write_allowed("plc_mqtt_sparkplug_harness", target=broker_host, confirm_live_plc=confirm_live_plc, is_live_plc_action=True)
 
-    resolved_topic = topic
-    if not resolved_topic and group_id and node_id:
-        msg_type = "NCMD" if act == "send_ncmd" else "#"
-        resolved_topic = f"spBv1.0/{group_id}/{msg_type}/{node_id}"
-    if not resolved_topic:
-        resolved_topic = "spBv1.0/#"
+    resolved_topic = resolve_sparkplug_topic(act, group_id, node_id, topic)
 
     received: list[dict[str, Any]] = []
+    decoded: list[dict[str, Any]] = []
+    lock = threading.Lock()
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     if tls:
         client.tls_set()
 
     def _on_msg(_c: Any, _u: Any, msg: Any) -> None:
-        received.append({"topic": msg.topic, "payload_len": len(msg.payload), "payload_text": msg.payload.decode("utf-8", errors="replace")})
+        entry: dict[str, Any] = {"topic": msg.topic, "payload_len": len(msg.payload), "encoding": "raw"}
+        if _is_sparkplug_data_topic(msg.topic):
+            try:
+                spb = decode_sparkplug_payload(bytes(msg.payload))
+                entry["encoding"] = "sparkplug_b_protobuf"
+                with lock:
+                    decoded.append({"topic": msg.topic, **spb})
+            except SparkplugDecodeError:
+                pass
+        if entry["encoding"] == "raw":
+            entry["payload_text"] = msg.payload.decode("utf-8", errors="replace")
+        with lock:
+            received.append(entry)
 
     client.on_message = _on_msg
     try:
         client.connect(broker_host, broker_port, keepalive=15)
         if act in ("publish_mqtt", "send_ncmd"):
-            raw_pub = json.dumps(payload).encode("utf-8") if isinstance(payload, (dict, list)) else str(payload or "").encode("utf-8")
-            client.publish(resolved_topic, raw_pub)
+            encoding = "raw"
+            if act == "send_ncmd" and isinstance(payload, dict):
+                metrics = payload.get("metrics", payload)
+                if not isinstance(metrics, dict):
+                    return {"ok": False, "error": "send_ncmd payload must be {metric_name: value} or {'metrics': {...}}", "messages": [], "decoded_metrics": []}
+                raw_pub = encode_sparkplug_payload(metrics)
+                encoding = "sparkplug_b_protobuf"
+            elif isinstance(payload, (dict, list)):
+                raw_pub = json.dumps(payload).encode("utf-8")
+                encoding = "json"
+            elif isinstance(payload, bytes):
+                raw_pub = payload
+            else:
+                raw_pub = str(payload or "").encode("utf-8")
+            client.loop_start()
+            info = client.publish(resolved_topic, raw_pub, qos=0)
+            info.wait_for_publish(timeout=5.0)
+            client.loop_stop()
             client.disconnect()
-            return {"ok": True, "messages": [{"topic": resolved_topic, "published_bytes": len(raw_pub)}], "decoded_metrics": []}
-        client.subscribe(resolved_topic)
+            return {
+                "ok": True,
+                "messages": [{"topic": resolved_topic, "published_bytes": len(raw_pub), "encoding": encoding}],
+                "decoded_metrics": decode_sparkplug_payload(raw_pub)["metrics"] if encoding == "sparkplug_b_protobuf" else [],
+            }
+        res, _mid = client.subscribe(resolved_topic)
+        if res != mqtt.MQTT_ERR_SUCCESS:
+            client.disconnect()
+            return {"ok": False, "error": f"MQTT subscribe failed (rc={res}) for filter {resolved_topic!r}", "messages": [], "decoded_metrics": []}
         client.loop_start()
         time.sleep(max(0.2, listen_seconds))
         client.loop_stop()
         client.disconnect()
-        return {"ok": True, "messages": received, "decoded_metrics": []}
+        with lock:
+            return {"ok": True, "subscription": resolved_topic, "messages": list(received), "decoded_metrics": list(decoded)}
     except Exception as exc:
-        return {"ok": False, "error": str(exc), "messages": [], "decoded_metrics": []}
+        return {"ok": False, "error": str(exc), "subscription": resolved_topic, "messages": [], "decoded_metrics": []}
 
 
 # ---------------------------------------------------------------------------

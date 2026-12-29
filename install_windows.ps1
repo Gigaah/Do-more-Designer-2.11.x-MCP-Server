@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    One-click Windows 11 developer installer for Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.1).
+    One-click Windows 11 developer installer for Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.2).
 .DESCRIPTION
     1. Verifies Python 3.11+ on Windows 11 (rejecting Microsoft Store alias stubs)
     2. Creates an isolated .venv and installs domore-designer-brx-mcp
@@ -18,7 +18,7 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $RepoRoot
 
-Write-Host "=== Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.1) - Windows 11 Installer ===" -ForegroundColor Cyan
+Write-Host "=== Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.2) - Windows 11 Installer ===" -ForegroundColor Cyan
 
 $PythonExe = $null
 foreach ($cand in @("py.exe", "python.exe", "python3.exe")) {
@@ -41,7 +41,7 @@ foreach ($cand in @("py.exe", "python.exe", "python3.exe")) {
     } catch {}
 }
 if (-not $PythonExe) {
-    throw "Python 3.11+ not found. Double-click DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd to auto-install Python 3.12."
+    throw "Python 3.11+ not found. Double-click DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd to auto-install Python 3.12."
 }
 
 $VenvDir = Join-Path $RepoRoot ".venv"

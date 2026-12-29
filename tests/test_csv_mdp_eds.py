@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from domore_designer_mcp.dmd_csv_profiles import (
     generate_and_parse_memory_csv,
     generate_element_doc_csv,
@@ -18,7 +20,8 @@ from domore_designer_mcp.dmd_csv_profiles import (
 
 def test_mxprj_dmd_header_and_list_projects() -> None:
     dmd = Path(r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects\test.dmd")
-    assert dmd.is_file()
+    if not dmd.is_file():
+        pytest.skip(f"Requires a Windows Do-more Designer 2.11 install with {dmd}")
     hdr = parse_dmd_header(dmd)
     assert hdr["plc_type"] == "BX-DM1E-x"
     assert hdr["dm_version"] == "0x020B0000"
@@ -62,6 +65,8 @@ def test_element_doc_and_memory_csv_roundtrip(tmp_path: Path) -> None:
 def test_mdp_and_eds_profiles(tmp_path: Path) -> None:
     mdp_list = manage_modbus_profiles("list")
     assert mdp_list["ok"] is True
+    if not mdp_list["profiles"]:
+        pytest.skip("Requires Do-more Designer 2.11 installed Modbus .mdp / .eds profiles (Windows)")
     assert len(mdp_list["profiles"]) >= 17
 
     gs20 = manage_modbus_profiles("parse", profile_name="DuraPulse GS20")

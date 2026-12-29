@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "domore-designer-brx-mcp"
-version = "5.1.0"
+version = "5.2.0"
 description = "Windows 11 MCP Server for AutomationDirect Do-more Designer 2.11.2 & BRX PLC Family (92 Tools, 7 Auto-Extracted KBs, 7 Resources, 4 Guided Prompts, Four Control Planes: Plane 1 AST/Validator/CSV/MDP/EDS, Plane 2 250%-HiDPI Win32/UIA SYS_CONFIG, Plane 3 Online Commissioning/PID/Monitors, Plane 4 Headless REST/Modbus/OPC UA/MQTT-Sparkplug B/DmLogger)."
 readme = "README.md"
 license = { text = "MIT" }

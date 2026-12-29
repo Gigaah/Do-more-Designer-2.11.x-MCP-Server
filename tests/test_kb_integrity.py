@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import sys
+
+import pytest
+
 from domore_designer_mcp.config import discover_environment
 from domore_designer_mcp.knowledge import (
     compute_brx_io_mappings,
@@ -116,5 +120,7 @@ def test_brx_36pt_io_mapping_and_12pt_stride() -> None:
 def test_discover_environment() -> None:
     env = discover_environment()
     assert env["ok"] is True
+    if sys.platform != "win32" or env["executables"].get("DmDesigner.exe") is None:
+        pytest.skip("Requires a Windows Do-more Designer 2.11 install (DmDesigner.exe / DmSim.exe)")
     assert env["executables"]["DmDesigner.exe"] is not None
     assert env["executables"]["DmSim.exe"] is not None

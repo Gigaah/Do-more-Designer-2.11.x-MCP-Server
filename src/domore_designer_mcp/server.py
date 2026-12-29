@@ -1,4 +1,4 @@
-"""FastMCP Server for AutomationDirect Do-more Designer 2.11.2 & BRX PLC Family (V5.1).
+"""FastMCP Server for AutomationDirect Do-more Designer 2.11.2 & BRX PLC Family (V5.2).
 
 Registers:
   - 92 MCP Tools across Domains 1-14 (all <= 38 chars so mcp_domore-designer-brx_<name> <= 64)
@@ -18,6 +18,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from . import __version__
 from .config import ServerConfig, discover_environment
 from .dmd_controller import DoMoreController
 from .dmd_csv_profiles import (
@@ -62,6 +63,8 @@ INSTRUCTIONS_PATH = Path(__file__).resolve().parent / "instructions.md"
 INSTRUCTIONS_TEXT = INSTRUCTIONS_PATH.read_text(encoding="utf-8") if INSTRUCTIONS_PATH.is_file() else ""
 
 mcp = FastMCP("domore-designer-brx", instructions=INSTRUCTIONS_TEXT)
+# FastMCP has no version kwarg; without this, initialize -> serverInfo.version reports the MCP SDK version.
+mcp._mcp_server.version = __version__
 
 _cfg = ServerConfig.from_env()
 _safety = SafetyManager(_cfg)
@@ -1209,17 +1212,10 @@ def dmd_search_replace_and_xref(
     scope: str = "full",
     export_txt_path: str | None = None,
 ) -> dict[str, Any]:
-    """[55] Search, replace (persisting to disk with backup), or cross-reference elements/instructions via AST or IDE."""
-    if export_txt_path and Path(export_txt_path).is_file():
-        ast = parse_project_export(Path(export_txt_path).read_text(encoding="utf-8", errors="replace"))
-        return search_and_xref_ast(
-            ast,
-            element_or_instruction,
-            action=action,
-            replace_with=replace_with,
-            persist_path=export_txt_path if action.strip().lower() == "replace" else None,
-            safety=_safety,
-        )
+    """[55] Search, replace (persisting to disk with backup), or cross-reference elements/instructions via AST or IDE.
+
+    action: find | find_all | replace | xref | usage_map.
+    """
     cmd_map = {
         "find": ("find", 36901),
         "find_all": ("find_all", 37446),
@@ -1227,7 +1223,20 @@ def dmd_search_replace_and_xref(
         "xref": ("cross_reference_view", 37205),
         "usage_map": ("cross_reference_view", 37205),
     }
-    cname, cid = cmd_map.get(action.lower(), ("cross_reference_view", 37205))
+    act = action.strip().lower()
+    if act not in cmd_map:
+        return {"ok": False, "error": f"Unsupported search/xref action: {action!r} (use {', '.join(cmd_map)})"}
+    if export_txt_path and Path(export_txt_path).is_file():
+        ast = parse_project_export(Path(export_txt_path).read_text(encoding="utf-8", errors="replace"))
+        return search_and_xref_ast(
+            ast,
+            element_or_instruction,
+            action=act,
+            replace_with=replace_with,
+            persist_path=export_txt_path if act == "replace" else None,
+            safety=_safety,
+        )
+    cname, cid = cmd_map[act]
     return _ctrl.dispatch_ide_command(
         cname,
         cid,
@@ -1658,18 +1667,26 @@ def dmd_monitor_and_autotune_pid(
     algorithm: str = "PID",
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
-    """[76] Open PID Overview (37259), PID View (37271), Auto-Tune Wizard (37257 / IDD=26124), or Tuning History (37267)."""
+    """[76] Open PID Overview (37259), PID View (37271), Auto-Tune Wizard (37257 / IDD=26124), or Tuning History (37267).
+
+    action: open_overview | open_loop | start_autotune | read_tuning_history | insert_pidinit
+    (start_autotune / insert_pidinit are live-PLC actions gated by confirm_live_plc).
+    """
     cmd_map = {
         "open_overview": ("pid_overview", 37259),
         "open_loop": ("pid_view", 37271),
         "start_autotune": ("pid_auto_tune", 37257),
         "read_tuning_history": ("pid_tuning_history", 37267),
+        "insert_pidinit": ("pid_view", 37271),
     }
-    cname, cid = cmd_map.get(action.lower(), ("pid_view", 37271))
+    act = action.strip().lower()
+    if act not in cmd_map:
+        return {"ok": False, "error": f"Unsupported PID action: {action!r} (use {', '.join(cmd_map)})"}
+    cname, cid = cmd_map[act]
     return _ctrl.open_and_read_mdi_view(
         cname,
         cid,
-        is_live_plc_action=(action in ("start_autotune", "insert_pidinit")),
+        is_live_plc_action=(act in ("start_autotune", "insert_pidinit")),
         confirm_live_plc=confirm_live_plc,
         details={"action": action, "pid_struct": pid_struct, "tune_mode": tune_mode, "algorithm": algorithm},
     )
@@ -1719,7 +1736,10 @@ def dmd_read_protocol_and_scanner_monitors(
         "ethernet_io": ("ethernet_io_monitor", 37283),
         "ctrio": ("monitor_ctrio", 37226),
     }
-    cname, cid = mon_map.get(monitor.lower(), ("opcua_monitor", 37489))
+    mon = monitor.strip().lower()
+    if mon not in mon_map:
+        return {"ok": False, "error": f"Unsupported monitor: {monitor!r} (use {', '.join(mon_map)})"}
+    cname, cid = mon_map[mon]
     return _ctrl.open_and_read_mdi_view(
         cname,
         cid,
@@ -1813,7 +1833,11 @@ def dmd_control_simulator(
     pid_sim_config: dict[str, Any] | None = None,
     state_file: str | None = None,
 ) -> dict[str, Any]:
-    """[85] Launch, stop, set keyswitch (RUN/TERM/STOP), drive X0..X15/WX0..WX7, configure PID Sim (IDD=130), or snapshot DmSim.exe."""
+    """[85] Launch, stop, set keyswitch (RUN/TERM/STOP), drive X0..X15/WX0..WX7, configure PID Sim (IDD=130), or snapshot DmSim.exe.
+
+    action: launch | stop | set_keyswitch | set_inputs | read_outputs | status | configure_pid_sim |
+    snapshot_state (alias snapshot) | restore_state (alias restore). snapshot/restore require state_file.
+    """
     return _ctrl.control_simulator(
         action,
         keyswitch=keyswitch,
@@ -1911,7 +1935,14 @@ def plc_mqtt_sparkplug_harness(
     listen_seconds: float = 3.0,
     confirm_live_plc: bool = False,
 ) -> dict[str, Any]:
-    """[90] Headless MQTT & Sparkplug B (spBv1.0) test harness for 2.11 BX-P-SPARK POM."""
+    """[90] Headless MQTT & Sparkplug B (spBv1.0) test harness for 2.11 BX-P-SPARK POM.
+
+    action: listen (alias subscribe) | publish_mqtt | send_ncmd.
+    listen with group_id+node_id subscribes to ``spBv1.0/<group>/+/<node>/#``; Sparkplug B protobuf
+    payloads (NBIRTH/NDATA/DDATA/NCMD...) are decoded into ``decoded_metrics``.
+    send_ncmd publishes to ``spBv1.0/<group>/NCMD/<node>``; a dict payload ``{metric: value}`` is encoded
+    as a Sparkplug B protobuf Payload (interlocked by confirm_live_plc unless the broker is a simulator/localhost).
+    """
     return _plc_mqtt_sparkplug_harness(
         action,
         broker_host,

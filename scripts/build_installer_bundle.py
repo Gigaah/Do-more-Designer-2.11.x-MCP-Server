@@ -1,10 +1,10 @@
-"""Build self-contained Windows 11 V5.1 single-file SmartInstaller and revision/SHA-256 history into dist/.
+"""Build self-contained Windows 11 V5.2 single-file SmartInstaller and revision/SHA-256 history into dist/.
 
 Matches C-more EA9 V2.5 & C-more EA7 V5.1 packaging conventions:
-  1. dist/DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
+  1. dist/DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd
      Single-file self-extracting Windows 11 installer (pure ASCII + CRLF,
      SHA-256 verified embedded payload, launches scripts/SmartInstaller.ps1 directly).
-  2. dist/DoMore-Designer-2.11.x-MCP-InstallerV5.1-Revision-Notes--And-SHA256-Hashes.txt
+  2. dist/DoMore-Designer-2.11.x-MCP-InstallerV5.2-Revision-Notes--And-SHA256-Hashes.txt
      Complete revision notes history and SHA-256 hashes (pure ASCII + CRLF).
 """
 
@@ -19,8 +19,8 @@ import textwrap
 import zipfile
 from pathlib import Path
 
-RELEASE_VERSION = "V5.1"
-PACKAGE_VERSION = "5.1.0"
+RELEASE_VERSION = "V5.2"
+PACKAGE_VERSION = "5.2.0"
 PAYLOAD_BEGIN = ":::DOMORE_BRX_PAYLOAD_ZIP_BEGIN:::"
 PAYLOAD_END = ":::DOMORE_BRX_PAYLOAD_ZIP_END:::"
 
@@ -30,6 +30,8 @@ REVISION_NOTES_FILENAME = (
 )
 
 LEGACY_DIST_FILENAMES: set[str] = {
+    "DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd",
+    "DoMore-Designer-2.11.x-MCP-InstallerV5.1-Revision-Notes--And-SHA256-Hashes.txt",
     "DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd",
     "DoMore-Designer-2.11.x-MCP-InstallerV5.0-Revision-Notes--And-SHA256-Hashes.txt",
     "Do-more-2.11-BRX-MCP-InstallerV5.0.cmd",
@@ -223,7 +225,7 @@ def format_revision_notes_and_hashes(
         "DO-MORE DESIGNER 2.11.2 & BRX PLC MCP SERVER (WINDOWS 11)",
         f"INSTALLER {RELEASE_VERSION} -- REVISION NOTES & SHA-256 HASHES",
         "================================================================================",
-        "Release Date      : 2026-12-28",
+        "Release Date      : 2026-12-29",
         f"Current Version   : {RELEASE_VERSION} (Package v{PACKAGE_VERSION} -- 92 Tools, 7 KBs, 7 Resources, 4 Prompts)",
         f"Installer File    : {SINGLE_FILE_FILENAME}",
         "Privilege Model   : Standard User (Medium Integrity / Zero UAC Elevation Required)",
@@ -243,7 +245,7 @@ def format_revision_notes_and_hashes(
         f"  Get-FileHash .\\{SINGLE_FILE_FILENAME} -Algorithm SHA256",
         "",
         "--------------------------------------------------------------------------------",
-        "VERSION 5.1 (2026-12-28) -- Zero-Touch Patches 1-7 across All 4 Control Planes",
+        "VERSION 5.2 (2026-12-29) -- Live-Verification Patches 1-7 (Plane 4 MQTT/Sparkplug B, Safety, Actions)",
         "--------------------------------------------------------------------------------",
         "File Names & SHA-256 Hashes:",
         f"  * {SINGLE_FILE_FILENAME} ({cmd_size_bytes:,} bytes)",
@@ -252,6 +254,29 @@ def format_revision_notes_and_hashes(
         f"  * {REVISION_NOTES_FILENAME}",
         "  * Standalone .zip    : Retired (single-file .cmd only)",
         "",
+        "Changes in V5.2 (fixes from the V5.1 zero-touch live verification pass):",
+        "  1. plc_mqtt_sparkplug_harness: listen with group_id+node_id now subscribes to the",
+        "     valid filter spBv1.0/<group>/+/<node>/# (V5.1 built spBv1.0/<g>/#/<n> -> rejected);",
+        "     unknown actions and send_ncmd without group/node are rejected; subscribe rc checked.",
+        "  2. Built-in Sparkplug B protobuf codec (no new dependencies): NBIRTH/NDATA/DDATA/NCMD",
+        "     payloads decoded into decoded_metrics; send_ncmd dict payloads encoded as protobuf.",
+        "  3. SafetyManager.is_simulator_target() parses URL / host:port targets, so",
+        "     opc.tcp://127.0.0.1:4840 / localhost:502 are treated as simulator targets.",
+        "  4. Unknown actions now return ok=False instead of silently falling back:",
+        "     dmd_search_replace_and_xref, dmd_monitor_and_autotune_pid,",
+        "     dmd_read_protocol_and_scanner_monitors, dmd_configure_tdo_and_camming,",
+        "     dmd_control_blocks_and_stages_online, dmd_control_simulator.",
+        "  5. dmd_control_simulator accepts documented 'snapshot'/'restore' aliases.",
+        "  6. MCP initialize serverInfo.version reports the package version (was SDK 1.30.0).",
+        "  7. Hermetic test suite: tests/fixtures/test_EXPORT_DMD.txt fallback, Windows-only",
+        "     tests skip cleanly, new tests/test_v52_regressions.py (incl. live MQTT round-trip).",
+        "",
+        "--------------------------------------------------------------------------------",
+        "VERSION 5.1 (2026-12-28) -- Zero-Touch Patches 1-7 across All 4 Control Planes",
+        "--------------------------------------------------------------------------------",
+        "  * DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd (272,751 bytes)",
+        "      SHA-256          : 089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2",
+        "      Embedded Payload : dd369f61f40b61f498a2e7b9632bbd2c81895290011950eca6260ba269c4dcb7",
         "Changes in V5.1 (Zero-Touch Hardening across 92 Tools, 7 Resources, 4 Prompts):",
         "  1. Renamed 9 tools exceeding 40 characters so all 92 tools satisfy Antigravity",
         "     64-char host function limit (mcp_domore-designer-brx_<tool_name> <= 64).",
@@ -266,8 +291,10 @@ def format_revision_notes_and_hashes(
         "     asyncua 3.x OPC UA NodeId/DataValue read/write, and live DmSim I/O + PID control.",
         "",
         "--------------------------------------------------------------------------------",
-        "PRIOR RELEASE SHA-256 ARCHIVE (V5.0 -> V1.0)",
+        "PRIOR RELEASE SHA-256 ARCHIVE (V5.1 -> V1.0)",
         "--------------------------------------------------------------------------------",
+        "  * V5.1 (2026-12-28) DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd",
+        "      SHA-256 : 089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2",
         "  * V5.0 (2026-12-28) DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd",
         "      SHA-256 : 2cde2836b13edbcb0421a1eac5bc74405f5c6f2fae525309b913b936bf6dbebe",
         "  * V4.3 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.3.cmd",

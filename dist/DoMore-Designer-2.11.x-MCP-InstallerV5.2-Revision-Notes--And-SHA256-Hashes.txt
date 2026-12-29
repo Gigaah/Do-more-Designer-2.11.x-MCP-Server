@@ -1,36 +1,59 @@
 ================================================================================
 DO-MORE DESIGNER 2.11.2 & BRX PLC MCP SERVER (WINDOWS 11)
-INSTALLER V5.1 -- REVISION NOTES & SHA-256 HASHES
+INSTALLER V5.2 -- REVISION NOTES & SHA-256 HASHES
 ================================================================================
-Release Date      : 2026-12-28
-Current Version   : V5.1 (Package v5.1.0 -- 92 Tools, 7 KBs, 7 Resources, 4 Prompts)
-Installer File    : DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
+Release Date      : 2026-12-29
+Current Version   : V5.2 (Package v5.2.0 -- 92 Tools, 7 KBs, 7 Resources, 4 Prompts)
+Installer File    : DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd
 Privilege Model   : Standard User (Medium Integrity / Zero UAC Elevation Required)
 Target Platform   : Windows 11 (64-bit) + AutomationDirect Do-more Designer 2.11.2
 Upgrade Behavior  : Automatically detects & upgrades existing %LOCALAPPDATA%\DoMore-Designer-MCP
                     and safely merges 'domore-designer-brx' (HTTP port 8765) alongside EA7 & EA9
 ================================================================================
 
-CURRENT RELEASE (V5.1) SHA-256 CHECKSUMS
+CURRENT RELEASE (V5.2) SHA-256 CHECKSUMS
 ----------------------------------------
-089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2  DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
-  File Size                  : 272,751 bytes
-  Embedded Payload SHA-256   : dd369f61f40b61f498a2e7b9632bbd2c81895290011950eca6260ba269c4dcb7
-  Embedded Payload Size      : 197,646 bytes (43 bundled files)
+a3803c7049eddd4aa16b9cf394e6f1df3cd88eb0921e210ecfe24807b5af4357  DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd
+  File Size                  : 285,793 bytes
+  Embedded Payload SHA-256   : 1244a2ecaf074775263209105e685fd6f5aef843601b5cde5e1bd99b9033f535
+  Embedded Payload Size      : 207,176 bytes (45 bundled files)
 
 Windows PowerShell Verification Command:
-  Get-FileHash .\DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd -Algorithm SHA256
+  Get-FileHash .\DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd -Algorithm SHA256
+
+--------------------------------------------------------------------------------
+VERSION 5.2 (2026-12-29) -- Live-Verification Patches 1-7 (Plane 4 MQTT/Sparkplug B, Safety, Actions)
+--------------------------------------------------------------------------------
+File Names & SHA-256 Hashes:
+  * DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd (285,793 bytes)
+      SHA-256          : a3803c7049eddd4aa16b9cf394e6f1df3cd88eb0921e210ecfe24807b5af4357
+      Embedded Payload : 1244a2ecaf074775263209105e685fd6f5aef843601b5cde5e1bd99b9033f535
+  * DoMore-Designer-2.11.x-MCP-InstallerV5.2-Revision-Notes--And-SHA256-Hashes.txt
+  * Standalone .zip    : Retired (single-file .cmd only)
+
+Changes in V5.2 (fixes from the V5.1 zero-touch live verification pass):
+  1. plc_mqtt_sparkplug_harness: listen with group_id+node_id now subscribes to the
+     valid filter spBv1.0/<group>/+/<node>/# (V5.1 built spBv1.0/<g>/#/<n> -> rejected);
+     unknown actions and send_ncmd without group/node are rejected; subscribe rc checked.
+  2. Built-in Sparkplug B protobuf codec (no new dependencies): NBIRTH/NDATA/DDATA/NCMD
+     payloads decoded into decoded_metrics; send_ncmd dict payloads encoded as protobuf.
+  3. SafetyManager.is_simulator_target() parses URL / host:port targets, so
+     opc.tcp://127.0.0.1:4840 / localhost:502 are treated as simulator targets.
+  4. Unknown actions now return ok=False instead of silently falling back:
+     dmd_search_replace_and_xref, dmd_monitor_and_autotune_pid,
+     dmd_read_protocol_and_scanner_monitors, dmd_configure_tdo_and_camming,
+     dmd_control_blocks_and_stages_online, dmd_control_simulator.
+  5. dmd_control_simulator accepts documented 'snapshot'/'restore' aliases.
+  6. MCP initialize serverInfo.version reports the package version (was SDK 1.30.0).
+  7. Hermetic test suite: tests/fixtures/test_EXPORT_DMD.txt fallback, Windows-only
+     tests skip cleanly, new tests/test_v52_regressions.py (incl. live MQTT round-trip).
 
 --------------------------------------------------------------------------------
 VERSION 5.1 (2026-12-28) -- Zero-Touch Patches 1-7 across All 4 Control Planes
 --------------------------------------------------------------------------------
-File Names & SHA-256 Hashes:
   * DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd (272,751 bytes)
       SHA-256          : 089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2
       Embedded Payload : dd369f61f40b61f498a2e7b9632bbd2c81895290011950eca6260ba269c4dcb7
-  * DoMore-Designer-2.11.x-MCP-InstallerV5.1-Revision-Notes--And-SHA256-Hashes.txt
-  * Standalone .zip    : Retired (single-file .cmd only)
-
 Changes in V5.1 (Zero-Touch Hardening across 92 Tools, 7 Resources, 4 Prompts):
   1. Renamed 9 tools exceeding 40 characters so all 92 tools satisfy Antigravity
      64-char host function limit (mcp_domore-designer-brx_<tool_name> <= 64).
@@ -45,8 +68,10 @@ Changes in V5.1 (Zero-Touch Hardening across 92 Tools, 7 Resources, 4 Prompts):
      asyncua 3.x OPC UA NodeId/DataValue read/write, and live DmSim I/O + PID control.
 
 --------------------------------------------------------------------------------
-PRIOR RELEASE SHA-256 ARCHIVE (V5.0 -> V1.0)
+PRIOR RELEASE SHA-256 ARCHIVE (V5.1 -> V1.0)
 --------------------------------------------------------------------------------
+  * V5.1 (2026-12-28) DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd
+      SHA-256 : 089e313f3e15d6f092fe7d489a6aebbffaf2ccde03072e329aa3acc63946d2d2
   * V5.0 (2026-12-28) DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd
       SHA-256 : 2cde2836b13edbcb0421a1eac5bc74405f5c6f2fae525309b913b936bf6dbebe
   * V4.3 (2026-12-25) DoMore-Designer-2.11.x-MCP-InstallerV4.3.cmd

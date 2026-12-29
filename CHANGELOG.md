@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.2.0 (2026-12-29)
+Fixes for every defect found by the V5.1 zero-touch live verification pass (virtual BRX: HTTP `/data/json`, Modbus/TCP, OPC UA, Sparkplug B over Mosquitto).
+- **Patch 1 (Sparkplug B Subscription Filter)**: `plc_mqtt_sparkplug_harness` listen with `group_id`+`node_id` now resolves to `spBv1.0/<group>/+/<node>/#` via new `resolve_sparkplug_topic()` (V5.1 built `spBv1.0/<g>/#/<n>`, which brokers/paho reject as an invalid filter). Unknown actions and `send_ncmd` without group/node are rejected; subscribe return codes are checked; results include `subscription`.
+- **Patch 2 (Sparkplug B Protobuf Codec)**: Dependency-free `decode_sparkplug_payload()` / `encode_sparkplug_payload()` (Eclipse Tahu `Payload`/`Metric`, all scalar datatypes, signed Int8–Int64, null metrics, seq). `decoded_metrics` is now populated for NBIRTH/NDATA/DDATA/NCMD/DCMD traffic, and `send_ncmd` dict payloads are encoded as protobuf.
+- **Patch 3 (Simulator Target Parsing)**: `SafetyManager.is_simulator_target()` reduces `opc.tcp://host:port/path`, `host:port`, and `[v6]:port` to the bare host, so `opc.tcp://127.0.0.1:4840` is treated like `127.0.0.1` (Modbus) instead of requiring `confirm_live_plc`.
+- **Patch 4 (Unknown-Action Rejection)**: `dmd_search_replace_and_xref`, `dmd_monitor_and_autotune_pid` (adds explicit `insert_pidinit`), `dmd_read_protocol_and_scanner_monitors`, `dmd_configure_tdo_and_camming`, `dmd_control_blocks_and_stages_online`, and `dmd_control_simulator` return `ok: false` with the valid values instead of silently running a default command.
+- **Patch 5 (Simulator Aliases)**: `dmd_control_simulator` accepts the documented `snapshot` / `restore` aliases for `snapshot_state` / `restore_state`; docstrings list every valid action.
+- **Patch 6 (serverInfo.version)**: MCP `initialize` now reports the package version (`5.2.0`) instead of the MCP SDK version (`1.30.0`).
+- **Patch 7 (Hermetic Test Suite)**: Added `tests/fixtures/test_EXPORT_DMD.txt` fallback for `PROJECTS_DIR`; Windows-only tests (Designer install, customer export, live DmSim) skip cleanly on CI/Linux; new `tests/test_v52_regressions.py` covers every patch, including a live MQTT NCMD protobuf round-trip when a broker is available.
+
 ## 5.1.0 (2026-12-28)
 - **Patch 1 (MCP Host 64-Char Limit)**: Renamed all 9 tools exceeding 40 characters to `<= 37` characters so 92/92 tools satisfy `len("mcp_domore-designer-brx_" + name) <= 64` and register cleanly in Antigravity.
 - **Patch 2 (Dynamic Industrial Safety Interlock)**: Added `DoMoreController.resolve_active_plc_target()` across `download_to_plc`, `set_plc_mode_and_clock`, and all online live-PLC tools so `confirm_live_plc=False` is permitted ONLY when actively online with `MySim`/`DmSim`, and raises `SafetyViolationError` otherwise.

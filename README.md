@@ -1,9 +1,9 @@
-# Do-more Designer 2.11.2 & BRX PLC MCP Server (`V5.1` / `v5.1.0`)
+# Do-more Designer 2.11.2 & BRX PLC MCP Server (`V5.2` / `v5.2.0`)
 
 Production-grade Windows 11 Model Context Protocol (MCP) server and single-file SmartInstaller for AutomationDirect / Host Engineering **Do-more Designer 2.11.2** (`v2.11.2.75`), the **BRX PLC Family** (`BX-DM1` / `BX-DM1E`, 7 POMs, 190 `BX-*` catalog models), and **Do-more Simulator (`DmSim.exe`)**.
 
-## One-Click Windows 11 SmartInstaller (`V5.1`)
-1. Download **`dist/DoMore-Designer-2.11.x-MCP-InstallerV5.1.cmd`** (or from the [latest GitHub Release](https://github.com/Gigaah/Do-more-Designer-2.11.x-MCP-Server/releases/latest)).
+## One-Click Windows 11 SmartInstaller (`V5.2`)
+1. Download **`dist/DoMore-Designer-2.11.x-MCP-InstallerV5.2.cmd`** (or from the [latest GitHub Release](https://github.com/Gigaah/Do-more-Designer-2.11.x-MCP-Server/releases/latest)).
 2. Double-click it — zero UAC elevation required. It automatically:
    - Verifies Windows 11 Build 22000+, Do-more Designer 2.11.x PE version, companions (`DmSim.exe`, `DMLoader.exe`, `DmLogger.exe`, `CSMainDm.exe`, `NetEdit3.exe`), VirtualStore INI, and UIPI alignment.
    - Auto-acquires missing Visual C++ Runtime and Python 3.12 if needed.
@@ -21,6 +21,14 @@ Production-grade Windows 11 Model Context Protocol (MCP) server and single-file 
   2. **Plane 2**: 250%-HiDPI Win32 `PostMessageW(WM_COMMAND)` + UIA dialog automation for `#BEGIN SYS_CONFIG` / `#BEGIN SYS_CONFIG2`.
   3. **Plane 3**: Online IDE commissioning views, Debug View, Forces, PID Auto-Tune, 6 Protocol Monitors, `@RamFS`/`@SDCardFS`, `Image.bin`, `DMLoader`, Firmware/`NetEdit3`.
   4. **Plane 4**: Headless wire protocols (BRX HTTP `/data/json` REST, Modbus/TCP, OPC UA, MQTT/Sparkplug B, DmLogger UDP 29298, loopback TCP/UDP/HTTP/FTP harnesses) & `DmSim.exe`.
+
+## What's New in `V5.2` (`v5.2.0` — Live-Verification Patches)
+- **MQTT / Sparkplug B group+node listen fixed**: `plc_mqtt_sparkplug_harness(action="listen", group_id, node_id)` now subscribes to the valid filter `spBv1.0/<group>/+/<node>/#` (V5.1 produced the invalid `spBv1.0/<g>/#/<n>`).
+- **Built-in Sparkplug B protobuf codec**: NBIRTH/NDATA/DDATA/NCMD payloads are decoded into `decoded_metrics`; `send_ncmd` with a `{metric: value}` dict publishes a real Sparkplug B protobuf `Payload` to `spBv1.0/<group>/NCMD/<node>` (no new dependencies).
+- **Consistent simulator detection**: `SafetyManager.is_simulator_target()` parses `opc.tcp://host:port/...` URLs and `host:port`, so localhost OPC UA writes behave like localhost Modbus writes; physical endpoints still require `confirm_live_plc=True`.
+- **No silent fallbacks**: unknown `action` / `monitor` / `table_type` values return `ok: false` with the list of valid values (search/xref, PID, protocol monitors, TDO/AXCAM, online blocks/stages, simulator, MQTT).
+- **`dmd_control_simulator`** accepts the documented `snapshot` / `restore` aliases; MCP `serverInfo.version` now reports `5.2.0`.
+- **Hermetic tests**: `tests/fixtures/test_EXPORT_DMD.txt`, Windows-only tests skip cleanly, and `tests/test_v52_regressions.py` (incl. a live MQTT NCMD round-trip when a broker is on `127.0.0.1:1883`).
 
 ## What's New in `V5.1` (`v5.1.0` — Zero-Touch Hardening)
 - **92/92 Host Function Limit Compliance**: Shortened 9 oversized tool names so every `mcp_domore-designer-brx_<tool_name>` satisfies `<= 64` characters.

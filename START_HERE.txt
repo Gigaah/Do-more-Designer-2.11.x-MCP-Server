@@ -1,4 +1,4 @@
-DO-MORE DESIGNER 2.11.2 & BRX PLC MCP SERVER (V5.1.0)
+DO-MORE DESIGNER 2.11.2 & BRX PLC MCP SERVER (V5.2.0)
 =====================================================
 92 MCP Tools | 7 Auto-Extracted KBs | 7 MCP Resources | 4 Guided Prompts
 

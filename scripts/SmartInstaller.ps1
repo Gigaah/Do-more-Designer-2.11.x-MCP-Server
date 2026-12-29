@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Windows 11 6-Stage Smart Installer for Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.1).
+    Windows 11 6-Stage Smart Installer for Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.2).
 .DESCRIPTION
     6-stage interactive installer compatible with stock Windows 11 PowerShell 5.1 and PowerShell 7+.
     Matches C-more EA9 SmartInstaller architecture 1:1:
@@ -455,7 +455,7 @@ function New-WindowsShortcut {
 # ===========================================================================
 
 Clear-Host
-Write-Banner "Do-more Designer 2.11.2 & BRX PLC MCP Server - Installer V5.1"
+Write-Banner "Do-more Designer 2.11.2 & BRX PLC MCP Server - Installer V5.2"
 
 Write-Host ""
 Write-Host "  Welcome! This installer sets up everything needed for your AI" -ForegroundColor White
@@ -615,7 +615,7 @@ Write-Host ""
 $existingMcp = Find-ExistingMcpInstall
 if ($existingMcp.Found) {
     $verTag = if ($existingMcp.InstalledVer) { "v$($existingMcp.InstalledVer)" } else { "existing version" }
-    Write-Ok "Existing Do-more MCP detected at $($existingMcp.InstallDir) ($verTag -> upgrading in-place to v5.1.0)."
+    Write-Ok "Existing Do-more MCP detected at $($existingMcp.InstallDir) ($verTag -> upgrading in-place to v5.2.0)."
 }
 
 $DefaultInstallDir = if ($InstallDir -ne "") {
@@ -686,7 +686,7 @@ try {
 } catch {}
 
 if ($SrcNorm.ToLower() -ne $DstNorm.ToLower()) {
-    Write-Info "Copying V5.1 MCP Server files to $TargetDir (cleanly replacing legacy src/)..."
+    Write-Info "Copying V5.2 MCP Server files to $TargetDir (cleanly replacing legacy src/)..."
     foreach ($item in @(
         "pyproject.toml", "README.md", "CHANGELOG.md", "LICENSE", "START_HERE.txt",
         "INSTALL.bat", "install_windows.ps1", "start_server.bat", "start_http_bridge.ps1",
@@ -728,7 +728,7 @@ try {
     }
     if ($LASTEXITCODE -ne 0) { throw "pip install failed with exit code $LASTEXITCODE." }
 } finally { Pop-Location }
-Write-Ok "Installed domore-designer-brx-mcp V5.1 and all dependencies."
+Write-Ok "Installed domore-designer-brx-mcp V5.2 and all dependencies."
 
 $pywin32Post = Join-Path $VenvDir "Scripts\pywin32_postinstall.py"
 if (Test-Path $pywin32Post) {
@@ -869,7 +869,7 @@ if ($UseHttpBridge) {
 }
 Write-Host ""
 Write-Host "  NEXT STEPS:" -ForegroundColor Cyan
-Write-Host "    1. Restart Antigravity (or Claude Desktop / Cursor) to activate 'domore-designer-brx' V5.1 (92 tools)." -ForegroundColor White
+Write-Host "    1. Restart Antigravity (or Claude Desktop / Cursor) to activate 'domore-designer-brx' V5.2 (92 tools)." -ForegroundColor White
 Write-Host "    2. Keep Do-more Designer 2.11.2 (DmDesigner.exe) running normally (unelevated)." -ForegroundColor White
 Write-Host "    3. Test logic in Do-more Simulator (DmSim.exe) before downloading to a physical BRX PLC." -ForegroundColor White
 Write-Host ""

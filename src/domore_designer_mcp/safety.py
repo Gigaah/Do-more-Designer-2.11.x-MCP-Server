@@ -7,6 +7,7 @@ import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from .config import ServerConfig
 
@@ -33,11 +34,33 @@ class SafetyManager:
             cfg.audit_log_path or (Path.home() / ".domore-designer-brx-mcp" / "audit.jsonl")
         )
 
+    @staticmethod
+    def _target_host(norm: str) -> str:
+        """Reduce a URL (``opc.tcp://host:4840/path``) or ``host:port`` / ``[v6]:port`` to its bare host."""
+        if "://" in norm:
+            try:
+                return (urlparse(norm).hostname or norm).strip("[]")
+            except ValueError:
+                return norm
+        if norm.startswith("[") and "]" in norm:
+            return norm[1 : norm.index("]")]
+        if norm.count(":") == 1:
+            host, _, port = norm.partition(":")
+            if port.isdigit():
+                return host
+        return norm
+
     def is_simulator_target(self, target: str | None) -> bool:
         if not target:
             return False
         norm = target.strip().lower()
-        return norm in self.SIMULATOR_TARGETS or "mysim" in norm or "dm-sim" in norm
+        host = self._target_host(norm)
+        return (
+            norm in self.SIMULATOR_TARGETS
+            or host in self.SIMULATOR_TARGETS
+            or "mysim" in norm
+            or "dm-sim" in norm
+        )
 
     def check_write_allowed(
         self,

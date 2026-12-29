@@ -2547,7 +2547,10 @@ class DoMoreController:
     ) -> dict[str, Any]:
         """Drive AXCAM (37230 / IDD=21082), TDO PLS (37231 / IDD=20836), or TDO Preset (37232 / IDD=21088) table editors."""
         cmd_map = {"axcam": ("axis_cam_table", 37230), "tdo_pls": ("tdo_pls_table", 37231), "tdo_preset": ("tdo_preset_table", 37232)}
-        cname, cid = cmd_map.get(table_type.lower(), ("tdo_preset_table", 37232))
+        if table_type.strip().lower() not in cmd_map:
+            return {"ok": False, "error": f"Unsupported table_type: {table_type!r} (use {', '.join(cmd_map)})"}
+        table_type = table_type.strip().lower()
+        cname, cid = cmd_map[table_type]
         win = self._require_designer()
         with self.backend.modal_dialog_guard(win.handle, win.pid):
             self.backend.post_command(win.handle, self._cmd(cname, cid))
@@ -3091,7 +3094,9 @@ class DoMoreController:
             "enable_stage": ("enable_stage", 40535),
             "disable_stage": ("disable_stage", 40536),
         }
-        cname, cid = cmd_map.get(act, ("suspend_block", 40533))
+        if act not in cmd_map:
+            return {"ok": False, "error": f"Unsupported online block/stage action: {action!r} (use {', '.join(cmd_map)})", "target": target}
+        cname, cid = cmd_map[act]
         win = self._require_designer()
         with self.backend.modal_dialog_guard(win.handle, win.pid):
             self.backend.post_command(win.handle, self._cmd(cname, cid))
@@ -3465,6 +3470,11 @@ class DoMoreController:
                 time.sleep(0.12)
         return self._read_dmsim_keyswitch(sim_hwnd) if self._is_win32_live else ks_norm
 
+    _SIM_ACTIONS = frozenset(
+        {"launch", "stop", "snapshot_state", "restore_state", "configure_pid_sim", "set_keyswitch", "set_inputs", "read_outputs", "status"}
+    )
+    _SIM_ACTION_ALIASES = {"snapshot": "snapshot_state", "restore": "restore_state"}
+
     def control_simulator(
         self,
         action: str,
@@ -3477,6 +3487,9 @@ class DoMoreController:
         state_file: str | None = None,
     ) -> dict[str, Any]:
         act = action.strip().lower()
+        act = self._SIM_ACTION_ALIASES.get(act, act)
+        if act not in self._SIM_ACTIONS:
+            return {"ok": False, "error": f"Unknown simulator action: {action} (use {', '.join(sorted(self._SIM_ACTIONS))})"}
         env = discover_environment(self.config, check_uipi=False, scan_nics=False)
         sim_exe = env["executables"].get("DmSim.exe")
         sim_win = self.find_dmsim_window()

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import socket
+import sys
 import time
 from pathlib import Path
+
+import pytest
 
 from domore_designer_mcp.dmd_controller import DoMoreController
 from domore_designer_mcp.dmd_export_ast import patch_project_export
@@ -20,7 +23,8 @@ BASE_EXPORT = Path(r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects\tes
 
 def test_live_dmsim_and_loopback_e2e(tmp_path: Path) -> None:
     """Verify Plane 1 synthesis, DmSim launch, Plane 4 Modbus/DmLogger/loopback, and zero modal leaks."""
-    assert BASE_EXPORT.is_file(), f"Missing base export: {BASE_EXPORT}"
+    if sys.platform != "win32" or not BASE_EXPORT.is_file():
+        pytest.skip(f"Live Windows 11 DmSim acceptance suite; requires {BASE_EXPORT}")
 
     # 1. Plane 1: Synthesize $Main + custom $PRGRM + $TSK + UDT + ELEMENT_DOC IIoT flags & validate
     out_txt = tmp_path / "e2e_sim_project.txt"

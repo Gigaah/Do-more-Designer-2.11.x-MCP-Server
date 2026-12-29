@@ -1,0 +1,30 @@
+// Do-more Designer 2.11.2 synthetic hermetic test export (CI fixture; mirrors Projects\test_EXPORT_DMD.txt)
+PLC BX-DM1E-18ED13-D
+#BEGIN SYS_CONFIG
+	CPU_WATCHDOG	200
+	TIMESYNC	SNTP	pool.ntp.org
+#END
+#BEGIN MEM_CONFIG
+	C	BIT	decimal	2048
+	V	UWORD	decimal	4096
+	D	SDWORD	decimal	4096
+	R	REAL	decimal	4096
+#END
+$PRGRM	$Main
+#BEGIN COMMENT
+"Motor start/stop seal-in"
+#END
+STR	X0
+OR	Y4
+ANDN	X1
+OUT	Y4
+#BEGIN COMMENT
+"Copy speed setpoint"
+#END
+STR	Y4
+MOVE	D0	D1
+$PGMEND	$Main
+#BEGIN ELEMENT_DOC
+"Y4","","Motor_Run","",""
+"X0","","Start_PB","",""
+#END

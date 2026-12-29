@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from domore_designer_mcp.dmd_export_ast import (
     build_axscript_sequence,
     build_print_or_json_script,
@@ -13,12 +15,16 @@ from domore_designer_mcp.dmd_export_ast import (
 )
 from domore_designer_mcp.dmd_validator import validate_mnemonics
 
-PROJECTS_DIR = Path(r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects")
+_DESIGNER_PROJECTS_DIR = Path(r"C:\Users\Public\Documents\Do-more\Designer2_11\Projects")
+_FIXTURES_DIR = Path(__file__).parent / "fixtures"
+# Prefer the real Designer 2.11 Projects folder (Windows); fall back to the hermetic CI fixture copy.
+PROJECTS_DIR = _DESIGNER_PROJECTS_DIR if (_DESIGNER_PROJECTS_DIR / "test_EXPORT_DMD.txt").is_file() else _FIXTURES_DIR
 
 
 def test_roundtrip_real_14k_line_brx_export_preserves_sys_config(tmp_path: Path) -> None:
-    src = PROJECTS_DIR / "Sencorp_303300297_BRX_EXPORT_DMD.txt"
-    assert src.is_file(), f"Missing real BRX export fixture: {src}"
+    src = _DESIGNER_PROJECTS_DIR / "Sencorp_303300297_BRX_EXPORT_DMD.txt"
+    if not src.is_file():
+        pytest.skip(f"Requires the real 14k-line BRX customer export (not redistributed): {src}")
     orig_text = src.read_text(encoding="latin1")
     ast = parse_project_export(orig_text)
     assert ast.cpu_model == "BX-DM1E-36ED23"
