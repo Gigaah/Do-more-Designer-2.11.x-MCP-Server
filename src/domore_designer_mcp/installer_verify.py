@@ -1,6 +1,6 @@
-"""Post-install verification, Windows 11 / Do-more Designer 2.11.1 version checks, and safe AI client config merger.
+"""Post-install verification, Windows 11 / Do-more 2.11.2 checks, and safe AI client config merger.
 
-Invoked automatically at the end of the Windows 11 Guided Smart Installer (and usable standalone via
+Invoked automatically at Stage 6 of the Windows 11 Guided Smart Installer (and usable standalone via
 `domore-mcp-verify` or `python -m domore_designer_mcp.installer_verify`).
 """
 
@@ -14,20 +14,25 @@ import platform
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from .config import ServerConfig, discover_designer_installation, is_process_elevated
-from .plc_comm import probe_brx_network
+from .config import ServerConfig, discover_environment, is_process_elevated
+from .knowledge import (
+    get_hardware_kb,
+    get_instructions_kb,
+    get_system_nicknames_kb,
+    get_win32_resource_map_kb,
+)
 
-AUTOMATIONDIRECT_DOWNLOAD_URL = "https://www.automationdirect.com/do-more/brx/software"
-EXPECTED_TOOL_COUNT = 47
-EXPECTED_RESOURCE_COUNT = 4
-EXPECTED_PROMPT_COUNT = 3
+AUTOMATIONDIRECT_DOMORE_URL = "https://www.automationdirect.com/do-more/brx/software"
+EXPECTED_TOOL_COUNT = 92
+EXPECTED_RESOURCE_COUNT = 7
+EXPECTED_PROMPT_COUNT = 4
 
 
 def evaluate_windows_version(
@@ -47,8 +52,8 @@ def evaluate_windows_version(
             "build": None,
             "is_windows_11": False,
             "message": (
-                f"Running on {sys_name} (non-Windows). Offline mnemonic tools and direct BRX network "
-                "protocols work here, while Do-more Designer UI automation requires Windows 11."
+                f"Running on {sys_name} (non-Windows). Plane 1 & Plane 4 tools work here, "
+                "while Do-more Designer DmDesigner.exe UI automation requires Windows 11."
             ),
         }
 
@@ -72,10 +77,7 @@ def evaluate_windows_version(
             "os": f"Windows 10 (Build {build})",
             "build": build,
             "is_windows_11": False,
-            "message": (
-                f"Windows 10 Build {build} detected. Server should work, though Windows 11 "
-                "(Build 22000+) is the primary tested environment."
-            ),
+            "message": f"Windows 10 Build {build} detected; Windows 11 (Build 22000+) is recommended.",
         }
     return {
         "name": "windows_version",
@@ -87,88 +89,72 @@ def evaluate_windows_version(
     }
 
 
-def evaluate_designer_version(
+def evaluate_domore_version(
     detected_version: str | None,
     *,
     designer_exe: str | None = None,
-    target_version: str = "2.11.x",
+    target_version: str = "2.11",
 ) -> dict[str, Any]:
-    """Classify discovered Do-more Designer PE file version against target 2.11.x."""
+    """Classify discovered DmDesigner.exe PE file version against Do-more Designer 2.11.x."""
     if not designer_exe:
         return {
-            "name": "domore_designer",
+            "name": "domore_software",
             "status": "warn",
             "detected_version": None,
             "target_version": target_version,
             "designer_exe": None,
             "message": (
-                f"Do-more Designer {target_version} (DmDesigner.exe) was not found. "
-                f"Install free Do-more Designer {target_version} from {AUTOMATIONDIRECT_DOWNLOAD_URL} "
-                "or set DMD_EXE_PATH."
+                f"Do-more Designer 2.11.x (DmDesigner.exe) was not found. "
+                f"Install from {AUTOMATIONDIRECT_DOMORE_URL} or set DMD_EXE_PATH."
             ),
         }
 
     if not detected_version:
         return {
-            "name": "domore_designer",
+            "name": "domore_software",
             "status": "warn",
             "detected_version": None,
             "target_version": target_version,
             "designer_exe": designer_exe,
-            "message": (
-                f"Found DmDesigner.exe at {designer_exe}, but PE FileVersion could not be read "
-                "(normal on non-Windows hosts; verify version 2.11.x on Windows 11)."
-            ),
+            "message": f"Found DmDesigner.exe at {designer_exe}, but PE FileVersion could not be read.",
         }
 
     norm = detected_version.strip()
     parts = [int(x) for x in re.findall(r"\d+", norm)]
-    target_parts = [int(x) for x in re.findall(r"\d+", target_version)]
-    maj_min = tuple(parts[:2]) if len(parts) >= 2 else (0, 0)
-    t_maj_min = tuple(target_parts[:2]) if len(target_parts) >= 2 else (2, 11)
-
-    if maj_min == t_maj_min:
+    major = parts[0] if len(parts) >= 1 else 0
+    minor = parts[1] if len(parts) >= 2 else 0
+    if major == 2 and minor == 11:
         return {
-            "name": "domore_designer",
+            "name": "domore_software",
             "status": "pass",
             "detected_version": norm,
             "target_version": target_version,
             "designer_exe": designer_exe,
-            "message": f"Do-more Designer {target_version} verified (v{norm}) at {designer_exe}.",
-        }
-    if maj_min > t_maj_min:
-        return {
-            "name": "domore_designer",
-            "status": "warn",
-            "detected_version": norm,
-            "target_version": target_version,
-            "designer_exe": designer_exe,
-            "message": (
-                f"Newer Do-more Designer {norm} detected (expected {target_version}). "
-                "Run `domore-mcp-doctor --calibrate` if any UI dialog labels changed."
-            ),
+            "message": f"Do-more Designer 2.11.x verified (v{norm}) at {designer_exe}.",
         }
     return {
-        "name": "domore_designer",
+        "name": "domore_software",
         "status": "warn",
         "detected_version": norm,
         "target_version": target_version,
         "designer_exe": designer_exe,
-        "message": (
-            f"Older Do-more Designer {norm} detected; expected {target_version}. "
-            "2.11.x features (BX-P-OPCUA POM, ENCRYPT/DECRYPT, Sparkplug B, .lnk shortcuts) "
-            f"require upgrading to {target_version}: {AUTOMATIONDIRECT_DOWNLOAD_URL}"
-        ),
+        "message": f"Do-more Designer v{norm} detected at {designer_exe} (target: 2.11.x).",
     }
 
 
-def check_python_dependencies(*, expect_opcua: bool = False) -> dict[str, Any]:
-    """Verify all required (and Windows-specific / optional) Python packages import cleanly."""
+def check_python_dependencies() -> dict[str, Any]:
+    """Verify all required Python, wire protocol, and Windows 11 UIA packages import cleanly."""
     required = [
         ("mcp", "mcp.server.fastmcp"),
         ("pydantic", "pydantic"),
-        ("httpx", "httpx"),
         ("pillow", "PIL.Image"),
+        ("psutil", "psutil"),
+        ("httpx", "httpx"),
+        ("pymodbus", "pymodbus"),
+        ("asyncua", "asyncua"),
+        ("paho_mqtt", "paho.mqtt.client"),
+        ("protobuf", "google.protobuf"),
+        ("cryptography", "cryptography"),
         ("domore_designer_mcp", "domore_designer_mcp.server"),
     ]
     if sys.platform == "win32":
@@ -176,7 +162,6 @@ def check_python_dependencies(*, expect_opcua: bool = False) -> dict[str, Any]:
             [
                 ("pywinauto", "pywinauto"),
                 ("pywin32", "win32gui"),
-                ("comtypes", "comtypes"),
             ]
         )
 
@@ -191,14 +176,6 @@ def check_python_dependencies(*, expect_opcua: bool = False) -> dict[str, Any]:
         except Exception as exc:
             missing.append(f"{label} ({exc})")
 
-    opcua_status: str = "not_installed"
-    try:
-        importlib.import_module("asyncua")
-        opcua_status = "installed"
-    except Exception:
-        if expect_opcua:
-            missing.append("asyncua (requested for Do-more 2.11 BX-P-OPCUA)")
-
     status = "pass" if not missing else "fail"
     return {
         "name": "python_dependencies",
@@ -206,17 +183,44 @@ def check_python_dependencies(*, expect_opcua: bool = False) -> dict[str, Any]:
         "python_version": platform.python_version(),
         "python_executable": sys.executable,
         "installed": installed,
-        "opcua": opcua_status,
         "missing": missing,
         "message": (
-            f"All {len(installed)} required Python packages verified (OPC UA: {opcua_status})."
+            f"All {len(installed)} required Python packages verified."
             if status == "pass"
             else f"Missing or broken Python packages: {', '.join(missing)}"
         ),
     }
 
 
-def check_designer_runasadmin(designer_exe: str | None) -> dict[str, Any]:
+def check_knowledge_bases() -> dict[str, Any]:
+    """Verify all 7 auto-extracted Do-more 2.11.2 JSON Knowledge Bases."""
+    brx_models = get_hardware_kb().get("total_models", 0)
+    pub_insts = get_instructions_kb().get("public_instruction_count", 0)
+    sys_nicks = get_system_nicknames_kb().get("count", 0)
+    wres = get_win32_resource_map_kb()
+    wm_cmds = len(wres.get("wm_commands", {}))
+    dialogs = len(wres.get("dialog_ids", {}))
+
+    ok = brx_models >= 146 and pub_insts >= 250 and sys_nicks == 175 and wm_cmds >= 90 and dialogs >= 80
+    return {
+        "name": "knowledge_bases",
+        "status": "pass" if ok else "fail",
+        "counts": {
+            "brx_models": brx_models,
+            "public_instructions": pub_insts,
+            "system_nicknames": sys_nicks,
+            "wm_commands": wm_cmds,
+            "dialog_ids": dialogs,
+        },
+        "message": (
+            f"All 7 KBs verified ({brx_models} BX-* models, {pub_insts} instructions, {sys_nicks} $ nicknames)."
+            if ok
+            else f"KB threshold mismatch: models={brx_models}, insts={pub_insts}, nicks={sys_nicks}."
+        ),
+    }
+
+
+def check_domore_runasadmin(designer_exe: str | None) -> dict[str, Any]:
     """Check Windows AppCompatFlags Registry for RUNASADMIN compatibility layer on DmDesigner.exe."""
     if sys.platform != "win32" or not designer_exe:
         return {"run_as_admin_flagged": False, "details": None}
@@ -224,17 +228,10 @@ def check_designer_runasadmin(designer_exe: str | None) -> dict[str, Any]:
         import winreg
 
         norm_target = str(Path(designer_exe)).lower()
-        layer_keys = [
-            (
-                winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers",
-            ),
-            (
-                winreg.HKEY_LOCAL_MACHINE,
-                r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers",
-            ),
-        ]
-        for hive, subkey in layer_keys:
+        for hive, subkey in [
+            (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"),
+        ]:
             try:
                 with winreg.OpenKey(hive, subkey) as key:
                     idx = 0
@@ -245,10 +242,7 @@ def check_designer_runasadmin(designer_exe: str | None) -> dict[str, Any]:
                         except OSError:
                             break
                         if val_name.lower() == norm_target and "runasadmin" in str(val_data).lower():
-                            return {
-                                "run_as_admin_flagged": True,
-                                "details": f"AppCompatFlags={val_data!r}",
-                            }
+                            return {"run_as_admin_flagged": True, "details": f"AppCompatFlags={val_data!r}"}
             except OSError:
                 continue
     except Exception:
@@ -256,7 +250,7 @@ def check_designer_runasadmin(designer_exe: str | None) -> dict[str, Any]:
     return {"run_as_admin_flagged": False, "details": None}
 
 
-async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 20.0) -> dict[str, Any]:
+async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 25.0) -> dict[str, Any]:
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "domore_designer_mcp.server"],
@@ -270,17 +264,13 @@ async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 20.0) -> dict[s
                 res_resp = await session.list_resources()
                 prompts_resp = await session.list_prompts()
 
-                lookup = await session.call_tool("dmd_lookup_instruction", {"query": "ENCRYPT"})
+                hw = await session.call_tool("dmd_lookup_brx_hardware_catalog", {"query": "BX-DM1E-36ED23"})
                 val = await session.call_tool(
                     "dmd_validate_mnemonics",
-                    {
-                        "mnemonic_text": (
-                            "PLC BX-DM1E-18ED23-D\n$PRGRM $Main\nSTR X0\nOUT Y0\nEND\n$PGMEND $Main\n"
-                        )
-                    },
+                    {"content_or_path": "STR\tX0\nNOT\nOUT\tC0"},
                 )
+                hw_data = json.loads(hw.content[0].text)
                 val_data = json.loads(val.content[0].text)
-                lookup_data = json.loads(lookup.content[0].text)
 
                 tool_count = len(tools_resp.tools)
                 res_count = len(res_resp.resources)
@@ -289,10 +279,11 @@ async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 20.0) -> dict[s
                     tool_count == EXPECTED_TOOL_COUNT
                     and res_count == EXPECTED_RESOURCE_COUNT
                     and prompt_count == EXPECTED_PROMPT_COUNT
-                    and not lookup.isError
+                    and not hw.isError
                     and not val.isError
-                    and val_data.get("valid") is True
-                    and any(m.get("mnemonic") == "ENCRYPT" for m in lookup_data.get("matches", []))
+                    and hw_data.get("ok") is True
+                    and hw_data.get("match_count", 0) >= 1
+                    and val_data.get("ok") is True
                 )
                 return {
                     "name": "mcp_stdio_selftest",
@@ -301,7 +292,6 @@ async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 20.0) -> dict[s
                     "tools": tool_count,
                     "resources": res_count,
                     "prompts": prompt_count,
-                    "mnemonic_check_valid": val_data.get("valid"),
                     "message": (
                         f"Live MCP stdio handshake PASSED: {tool_count} tools, "
                         f"{res_count} resources, {prompt_count} prompts verified."
@@ -313,8 +303,8 @@ async def _run_mcp_stdio_selftest_async(timeout_seconds: float = 20.0) -> dict[s
     return await asyncio.wait_for(_probe(), timeout=timeout_seconds)
 
 
-def run_live_mcp_selftest(timeout_seconds: float = 20.0) -> dict[str, Any]:
-    """Spawn the MCP server over real stdio and verify JSON-RPC initialization + tool execution."""
+def run_live_mcp_selftest(timeout_seconds: float = 25.0) -> dict[str, Any]:
+    """Spawn the Do-more 2.11 BRX MCP server over real stdio and verify JSON-RPC + tool execution."""
     try:
         return asyncio.run(_run_mcp_stdio_selftest_async(timeout_seconds=timeout_seconds))
     except Exception as exc:
@@ -340,7 +330,7 @@ def merge_mcp_client_config(
     data: dict[str, Any] = {}
     if path.is_file():
         if backup:
-            ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
             bkp = path.with_name(f"{path.name}.{ts}.bak")
             shutil.copy2(path, bkp)
             backup_path = str(bkp)
@@ -360,7 +350,6 @@ def merge_mcp_client_config(
 
     servers[server_name] = entry
     rendered = json.dumps(data, indent=2) + "\n"
-    # Always write clean UTF-8 without BOM so Electron/Node/Python MCP clients parse cleanly
     path.write_bytes(rendered.encode("utf-8"))
     return {
         "updated": True,
@@ -375,196 +364,137 @@ def run_full_verification(
     *,
     designer_exe: str | None = None,
     plc_ip: str | None = None,
-    expect_opcua: bool = False,
     skip_selftest: bool = False,
 ) -> dict[str, Any]:
     """Run complete post-install readiness verification and return structured scorecard."""
     cfg = ServerConfig.from_env()
     if designer_exe:
-        cfg.designer_exe = designer_exe
-    if plc_ip:
-        cfg.default_plc_ip = plc_ip
+        cfg.designer_exe_override = designer_exe
 
-    install = discover_designer_installation(cfg)
-    checks: list[dict[str, Any]] = []
+    env = discover_environment(cfg, check_uipi=True, scan_nics=False)
+    exes = env["executables"]
+    checks: list[dict[str, Any]] = [
+        evaluate_windows_version(),
+        check_python_dependencies(),
+        evaluate_domore_version(env["designer_version"], designer_exe=exes.get("DmDesigner.exe")),
+    ]
 
-    checks.append(evaluate_windows_version())
-    checks.append(check_python_dependencies(expect_opcua=expect_opcua))
-    checks.append(
-        evaluate_designer_version(
-            install.designer_version,
-            designer_exe=install.designer_exe,
-            target_version="2.11.x",
-        )
-    )
-
-    # Companion tools & INI check
     companions = {
-        "DmSim.exe": install.simulator_exe,
-        "NetEdit3.exe": install.netedit_exe,
-        "DMLoader.exe": install.dmloader_exe,
-        "DmLogger.exe": install.dmlogger_exe,
-        "DmDesigner INI": install.ini_path,
-        "Projects Dir": install.projects_dir,
+        "DmSim.exe (Simulator)": exes.get("DmSim.exe"),
+        "DMLoader.exe": exes.get("DMLoader.exe"),
+        "DmLogger.exe": exes.get("DmLogger.exe"),
+        "CSMainDm.exe": exes.get("CSMainDm.exe"),
+        "NetEdit3.exe (HAPTools)": exes.get("NetEdit3.exe"),
+        "Active INI": env["active_ini_path"] if Path(env["active_ini_path"]).is_file() else None,
+        "Projects Dir": env["projects_dir"] if Path(env["projects_dir"]).is_dir() else None,
+        "Profiles Dir": env["profiles_dir"] if Path(env["profiles_dir"]).is_dir() else None,
     }
-    found_companions = {k: v for k, v in companions.items() if v}
+    found = {k: v for k, v in companions.items() if v}
     checks.append(
         {
-            "name": "designer_companions",
-            "status": "pass" if install.simulator_exe and install.projects_dir else "warn",
-            "found": found_companions,
+            "name": "domore_companions",
+            "status": "pass" if exes.get("DmSim.exe") and Path(env["projects_dir"]).is_dir() else "warn",
+            "found": found,
             "missing": [k for k, v in companions.items() if not v],
-            "message": (
-                f"Found {len(found_companions)}/{len(companions)} Do-more companion tools/folders."
-            ),
+            "message": f"Found {len(found)}/{len(companions)} Do-more 2.11 companion tools/folders.",
         }
     )
 
-    # UIPI / RUNASADMIN check
-    runas = check_designer_runasadmin(install.designer_exe)
+    checks.append(check_knowledge_bases())
+
+    uipi = check_domore_runasadmin(exes.get("DmDesigner.exe"))
     checks.append(
         {
-            "name": "uipi_elevation",
-            "status": "warn" if runas["run_as_admin_flagged"] else "pass",
-            "current_process_elevated": is_process_elevated(),
-            **runas,
+            "name": "uipi_alignment",
+            "status": "warn" if uipi["run_as_admin_flagged"] else "pass",
+            "process_elevated": is_process_elevated(),
+            "dpi_scale": env["dpi_scale"],
+            **uipi,
             "message": (
-                "DmDesigner.exe is flagged 'Run as administrator' - use the Elevated HTTP Bridge "
-                "(start_http_bridge.ps1) or clear 'Run as administrator' on DmDesigner.exe."
-                if runas["run_as_admin_flagged"]
-                else "No RUNASADMIN UIPI conflict detected on DmDesigner.exe."
+                "DmDesigner.exe has RUNASADMIN flag; use Elevated HTTP Bridge (port 8765)."
+                if uipi["run_as_admin_flagged"]
+                else f"Standard unelevated UIPI alignment verified (DPI scale {env['dpi_scale']}x)."
             ),
         }
     )
 
-    # Live MCP stdio protocol self-test
     if not skip_selftest:
         checks.append(run_live_mcp_selftest())
 
-    # Optional BRX PLC network reachability check
-    target_ip = plc_ip or cfg.default_plc_ip
-    if target_ip:
-        probe = probe_brx_network(target_ip, timeout=1.5)
-        svcs = probe["services"]
-        any_open = any(svcs[k]["open"] for k in ("http_rest", "modbus_tcp", "opc_ua_2_11"))
-        checks.append(
-            {
-                "name": "brx_plc_network",
-                "status": "pass" if any_open else "warn",
-                "probe": probe,
-                "message": (
-                    f"BRX PLC at {target_ip} responded "
-                    f"(REST={svcs['http_rest']['open']}, Modbus={svcs['modbus_tcp']['open']}, OPCUA={svcs['opc_ua_2_11']['open']})."
-                    if any_open
-                    else f"BRX PLC at {target_ip} did not answer ports 80/502/4840 right now (ensure PLC is powered and reachable)."
-                ),
-            }
-        )
-
-    statuses = [c["status"] for c in checks]
-    if "fail" in statuses:
-        overall = "ACTION_REQUIRED"
-    elif "warn" in statuses:
-        overall = "READY_WITH_WARNINGS"
-    else:
-        overall = "READY"
-
+    failed = [c for c in checks if c["status"] == "fail"]
+    warned = [c for c in checks if c["status"] == "warn"]
     return {
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "overall_status": overall,
-        "installation": install.model_dump(),
+        "ok": len(failed) == 0,
+        "plc_ip": plc_ip,
+        "summary": {
+            "passed": sum(1 for c in checks if c["status"] == "pass"),
+            "warnings": len(warned),
+            "failed": len(failed),
+        },
         "checks": checks,
     }
 
 
-def _format_scorecard(report: dict[str, Any]) -> str:
-    lines = [
-        "",
-        "========================================================================",
-        f"  Do-more Designer 2.11.x MCP Readiness Scorecard: {report['overall_status']}",
-        "========================================================================",
-    ]
-    icons = {"pass": "[PASS]", "warn": "[WARN]", "fail": "[FAIL]"}
+def _print_scorecard(report: dict[str, Any]) -> None:
+    print("\n=== Do-more Designer 2.11.2 (BRX) MCP Readiness Scorecard ===")
     for chk in report["checks"]:
-        badge = icons.get(chk["status"], "[INFO]")
-        lines.append(f"  {badge} {chk['name']}: {chk['message']}")
-    lines.append("========================================================================")
-    return "\n".join(lines)
+        tag = {"pass": "[PASS]", "warn": "[WARN]", "fail": "[FAIL]"}.get(chk["status"], "[INFO]")
+        print(f"  {tag:6s} {chk['name']:22s} : {chk['message']}")
+    s = report["summary"]
+    print(f"  Summary: {s['passed']} passed, {s['warnings']} warnings, {s['failed']} failed\n")
 
 
-def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        prog="domore-mcp-verify",
-        description="Post-install verifier and safe AI client config merger for Do-more Designer 2.11.x MCP.",
-    )
-    parser.add_argument("--designer-exe", default=None, help="Explicit path to DmDesigner.exe.")
-    parser.add_argument("--plc-ip", default=None, help="Optional BRX PLC IP to probe.")
-    parser.add_argument(
-        "--expect-opcua", action="store_true", help="Require asyncua (OPC UA 2.11) in dependency check."
-    )
-    parser.add_argument(
-        "--skip-selftest", action="store_true", help="Skip spawning live MCP stdio handshake."
-    )
-    parser.add_argument("--json-out", default=None, help="Write full JSON verification report to file.")
-    parser.add_argument(
-        "--json", action="store_true", help="Print JSON report to stdout instead of formatted scorecard."
-    )
-    # Safe client config merge mode (eliminates PowerShell 5.1 UTF-8 BOM / -AsHashtable pitfalls)
-    parser.add_argument(
-        "--merge-client-config",
-        default=None,
-        help="Path to AI client mcp_config.json / claude_desktop_config.json to update cleanly.",
-    )
-    parser.add_argument("--server-name", default="domore-designer-brx")
-    parser.add_argument("--python-exe", default=None, help="Venv python.exe path for stdio client entry.")
-    parser.add_argument("--http-url", default=None, help="Streamable HTTP URL instead of stdio entry.")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Verify Do-more Designer 2.11.2 & BRX PLC MCP Server installation.")
+    parser.add_argument("--designer-exe", default=None, help="Explicit path to DmDesigner.exe")
+    parser.add_argument("--plc-ip", default=None, help="Default BRX PLC IP address")
+    parser.add_argument("--skip-selftest", action="store_true", help="Skip live stdio handshake test")
+    parser.add_argument("--json-out", default=None, help="Write JSON scorecard report to this file")
+    parser.add_argument("--merge-client-config", default=None, help="Merge MCP config into JSON file")
+    parser.add_argument("--server-name", default="domore-designer-brx", help="MCP client config server key")
+    parser.add_argument("--python-exe", default=sys.executable, help="Python executable for stdio entry")
+    parser.add_argument("--http-url", default=None, help="Configure Streamable HTTP URL instead of stdio")
     args = parser.parse_args(argv)
 
     if args.merge_client_config:
         if args.http_url:
-            entry: dict[str, Any] = {"url": args.http_url}
+            cfg_low = args.merge_client_config.lower()
+            url_key = "serverUrl" if (".gemini" in cfg_low or "antigravity" in cfg_low) else "url"
+            entry: dict[str, Any] = {url_key: args.http_url}
         else:
-            py_cmd = args.python_exe or sys.executable
-            entry = {
-                "command": py_cmd,
-                "args": ["-m", "domore_designer_mcp.server"],
-            }
-            env_map: dict[str, str] = {
+            env_vars: dict[str, str] = {
                 "DMD_REQUIRE_CONFIRM": "true",
                 "DMD_AUTO_BACKUP": "true",
             }
             if args.plc_ip:
-                env_map["BRX_PLC_IP"] = args.plc_ip
+                env_vars["BRX_PLC_IP"] = args.plc_ip
             if args.designer_exe:
-                env_map["DMD_EXE_PATH"] = args.designer_exe
-            entry["env"] = env_map
-        merged = merge_mcp_client_config(
+                env_vars["DMD_EXE_PATH"] = args.designer_exe
+            entry = {
+                "command": args.python_exe,
+                "args": ["-m", "domore_designer_mcp.server"],
+                "env": env_vars,
+            }
+        res = merge_mcp_client_config(
             args.merge_client_config,
             server_name=args.server_name,
             entry=entry,
         )
-        print(json.dumps(merged, indent=2))
-        return
+        print(json.dumps(res, indent=2))
+        return 0
 
     report = run_full_verification(
         designer_exe=args.designer_exe,
         plc_ip=args.plc_ip,
-        expect_opcua=args.expect_opcua,
         skip_selftest=args.skip_selftest,
     )
     if args.json_out:
-        out_p = Path(args.json_out)
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-
-    if args.json:
-        print(json.dumps(report, indent=2))
-    else:
-        print(_format_scorecard(report))
-
-    if report["overall_status"] == "ACTION_REQUIRED":
-        sys.exit(1)
+        out = Path(args.json_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    _print_scorecard(report)
+    return 0 if report["ok"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

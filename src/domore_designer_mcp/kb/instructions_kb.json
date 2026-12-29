@@ -1,0 +1,3805 @@
+{
+  "generated_utc": "2026-12-29T00:26:51.538931+00:00",
+  "bin_dir": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin",
+  "profiles_dir": "C:\\Users\\Public\\Documents\\Do-more\\Profiles",
+  "source": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin\\KBDmL.mn0",
+  "raw_mnemonic_count": 507,
+  "public_instruction_count": 405,
+  "internal_directives": [
+    "$MDS",
+    "$MDE",
+    "$PRGRM",
+    "$RELPUSH",
+    "$JMDS",
+    "$JMDSPD",
+    "$TSK",
+    "$TSKEND",
+    "$RSSTEP",
+    "$RSHEADER",
+    "$DIVHDR",
+    "$STRM",
+    "$ANDM",
+    "$ORM",
+    "$DCHUNK",
+    "$DCHEND",
+    "$DMODULE",
+    "$DMODEND",
+    "$LGCMOD",
+    "$LGCEND",
+    "$CONVDIV",
+    "$PRSHDR",
+    "$PCELMNT",
+    "$PCSTRLIT",
+    "$DRMHDR",
+    "$DRMSTEP",
+    "$PUBHDR",
+    "$PUBSTEP",
+    "$HRUNG",
+    "$PGMEND",
+    "$SUBHDR",
+    "$DATA",
+    "$SUBSTEP",
+    "$PCFINT",
+    "$PCFREAL",
+    "$PCFBIT",
+    "$PCFSTR",
+    "$PCFDATE",
+    "$PCFTIME",
+    "$PCFTMR",
+    "$PCLKUP",
+    "$PCRAW",
+    "$EMLHEADER",
+    "$STRMDLT",
+    "$ANDMDLT",
+    "$ORMDLT",
+    "$CONVHDR",
+    "$CONFIG",
+    "$DRMOUTPUT",
+    "$LERPSTEP",
+    "$LERPHEADER",
+    "$GSRDSTEP",
+    "$GSRDHEADER",
+    "$GSWRSTEP",
+    "$GSWRHEADER",
+    "$DL",
+    "$DL1",
+    "$DLBLK",
+    "$INT",
+    "$INTEND",
+    "$CALL",
+    "$POPN",
+    "$USERBOX",
+    "$USERBOXEND",
+    "$FUNCTION",
+    "$FUNCEND",
+    "$INTCFGHD",
+    "$INTCFGTM",
+    "$INTCFGIE",
+    "$INTCFGMR",
+    "$RXHEADER",
+    "$RXSTEP",
+    "$RXWXTRAILER",
+    "$WXHEADER",
+    "$WXSTEP",
+    "$FLCSVHDR",
+    "$FLLOGHDR",
+    "$AXCAMHDR",
+    "$AXCAMSTP",
+    "$PCTIMESTAMP",
+    "$PCFILL",
+    "$TDOPLSHDR",
+    "$TDOPLSSTP",
+    "$TDOPRESETHDR",
+    "$TDOPRESETSTP",
+    "$CALIBRATEH",
+    "$CALIBRATES",
+    "$MQTTPUBHEAD",
+    "$MQTTPUBSTEP",
+    "$MQTTSUBHEAD",
+    "$MQTTSUBSTEP",
+    "$AXSCR2HEAD",
+    "$AXSCR2STEP",
+    "$JSNBLDBHEAD",
+    "$JSNBLDSTEP",
+    "$DMLHEADER",
+    "$HWCFGHEAD",
+    "$HWCFGSTEP",
+    "$MSREGRDHEAD",
+    "$MSREGRDSTEP",
+    "$MSREGWRHEAD",
+    "$MSREGWRSTEP"
+  ],
+  "element_tokens": [
+    "UU",
+    "UB",
+    "UBY",
+    "UW",
+    "UDW",
+    "IO",
+    "X",
+    "Y",
+    "C",
+    "SR",
+    "X12",
+    "S",
+    "T",
+    "CT",
+    "GX",
+    "GY",
+    "V",
+    "R",
+    "P",
+    "L",
+    "Z",
+    "SP",
+    "X23",
+    "F",
+    "K",
+    "O",
+    "A",
+    "B",
+    "PB",
+    "PUB",
+    "PUW",
+    "PUDW",
+    "ST",
+    "R34",
+    "WX",
+    "WY",
+    "STW",
+    "G37",
+    "DV",
+    "RV",
+    "TA",
+    "CTA",
+    "R41",
+    "H"
+  ],
+  "instructions": [
+    {
+      "mnemonic": "MAIN",
+      "title": "MAIN (General / System)",
+      "category": "General / System",
+      "syntax": "MAIN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "POPBOOL",
+      "title": "POPBOOL (General / System)",
+      "category": "General / System",
+      "syntax": "POPBOOL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DUPBOOL",
+      "title": "DUPBOOL (General / System)",
+      "category": "General / System",
+      "syntax": "DUPBOOL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDSTR",
+      "title": "ANDSTR (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDSTR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORSTR",
+      "title": "ORSTR (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORSTR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STR",
+      "title": "STR (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRN",
+      "title": "STRN (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRPD",
+      "title": "STRPD (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRPD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRND",
+      "title": "STRND (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRE",
+      "title": "STRE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRNE",
+      "title": "STRNE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRGE",
+      "title": "STRGE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRLT",
+      "title": "STRLT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRGT",
+      "title": "STRGT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRLE",
+      "title": "STRLE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AND",
+      "title": "AND (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "AND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDN",
+      "title": "ANDN (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDPD",
+      "title": "ANDPD (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDPD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDND",
+      "title": "ANDND (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDE",
+      "title": "ANDE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDNE",
+      "title": "ANDNE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDGE",
+      "title": "ANDGE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDLT",
+      "title": "ANDLT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDGT",
+      "title": "ANDGT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDLE",
+      "title": "ANDLE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OR",
+      "title": "OR (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "OR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORN",
+      "title": "ORN (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORPD",
+      "title": "ORPD (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORPD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORND",
+      "title": "ORND (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORE",
+      "title": "ORE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORNE",
+      "title": "ORNE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORGE",
+      "title": "ORGE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORLT",
+      "title": "ORLT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORGT",
+      "title": "ORGT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORLE",
+      "title": "ORLE (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NOP",
+      "title": "NOP (General / System)",
+      "category": "General / System",
+      "syntax": "NOP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "END",
+      "title": "END (General / System)",
+      "category": "General / System",
+      "syntax": "END\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OUT",
+      "title": "OUT (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "OUT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DECOR8R",
+      "title": "DECOR8R (General / System)",
+      "category": "General / System",
+      "syntax": "DECOR8R\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SET",
+      "title": "SET (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "SET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RST",
+      "title": "RST (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "RST\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?65?",
+      "title": "?65? (General / System)",
+      "category": "General / System",
+      "syntax": "?65?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CNT",
+      "title": "CNT (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "CNT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "UDC",
+      "title": "UDC (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "UDC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TMR",
+      "title": "TMR (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "TMR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TMRA",
+      "title": "TMRA (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "TMRA\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OUTW",
+      "title": "OUTW (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "OUTW\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LD",
+      "title": "LD (General / System)",
+      "category": "General / System",
+      "syntax": "LD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "POP",
+      "title": "POP (General / System)",
+      "category": "General / System",
+      "syntax": "POP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?74?",
+      "title": "?74? (General / System)",
+      "category": "General / System",
+      "syntax": "?74?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?75?",
+      "title": "?75? (General / System)",
+      "category": "General / System",
+      "syntax": "?75?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?76?",
+      "title": "?76? (General / System)",
+      "category": "General / System",
+      "syntax": "?76?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?77?",
+      "title": "?77? (General / System)",
+      "category": "General / System",
+      "syntax": "?77?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ADD",
+      "title": "ADD (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "ADD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SUB",
+      "title": "SUB (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "SUB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MUL",
+      "title": "MUL (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "MUL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DIV",
+      "title": "DIV (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "DIV\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MOD",
+      "title": "MOD (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "MOD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "POW",
+      "title": "POW (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "POW\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?84?",
+      "title": "?84? (General / System)",
+      "category": "General / System",
+      "syntax": "?84?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?85?",
+      "title": "?85? (General / System)",
+      "category": "General / System",
+      "syntax": "?85?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?86?",
+      "title": "?86? (General / System)",
+      "category": "General / System",
+      "syntax": "?86?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDB",
+      "title": "ANDB (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORB",
+      "title": "ORB (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "XORB",
+      "title": "XORB (General / System)",
+      "category": "General / System",
+      "syntax": "XORB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INVB",
+      "title": "INVB (General / System)",
+      "category": "General / System",
+      "syntax": "INVB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SQRT",
+      "title": "SQRT (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "SQRT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SIN",
+      "title": "SIN (General / System)",
+      "category": "General / System",
+      "syntax": "SIN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "COS",
+      "title": "COS (General / System)",
+      "category": "General / System",
+      "syntax": "COS\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TAN",
+      "title": "TAN (General / System)",
+      "category": "General / System",
+      "syntax": "TAN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ASIN",
+      "title": "ASIN (General / System)",
+      "category": "General / System",
+      "syntax": "ASIN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ACOS",
+      "title": "ACOS (General / System)",
+      "category": "General / System",
+      "syntax": "ACOS\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ATAN",
+      "title": "ATAN (General / System)",
+      "category": "General / System",
+      "syntax": "ATAN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LOG",
+      "title": "LOG (General / System)",
+      "category": "General / System",
+      "syntax": "LOG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LN",
+      "title": "LN (General / System)",
+      "category": "General / System",
+      "syntax": "LN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NEG",
+      "title": "NEG (General / System)",
+      "category": "General / System",
+      "syntax": "NEG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INC",
+      "title": "INC (General / System)",
+      "category": "General / System",
+      "syntax": "INC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEC",
+      "title": "DEC (General / System)",
+      "category": "General / System",
+      "syntax": "DEC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SWAPB",
+      "title": "SWAPB (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "SWAPB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FLOOR",
+      "title": "FLOOR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "FLOOR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CEILING",
+      "title": "CEILING (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "CEILING\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MROUND",
+      "title": "MROUND (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "MROUND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NOT",
+      "title": "NOT (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "NOT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "Powerflow invert mnemonic (NEVER use INV; INV is rejected by 2.11 compiler)."
+    },
+    {
+      "mnemonic": "PD",
+      "title": "PD (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "PD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ND",
+      "title": "ND (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "ND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEG",
+      "title": "DEG (General / System)",
+      "category": "General / System",
+      "syntax": "DEG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RAD",
+      "title": "RAD (General / System)",
+      "category": "General / System",
+      "syntax": "RAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SCALE",
+      "title": "SCALE (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "SCALE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGCONVRG",
+      "title": "SGCONVRG (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "SGCONVRG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "WHILE",
+      "title": "WHILE (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "WHILE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "WEND",
+      "title": "WEND (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "WEND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MATH",
+      "title": "MATH (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "MATH\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RSTT",
+      "title": "RSTT (General / System)",
+      "category": "General / System",
+      "syntax": "RSTT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RSTCT",
+      "title": "RSTCT (General / System)",
+      "category": "General / System",
+      "syntax": "RSTCT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ALHILO",
+      "title": "ALHILO (General / System)",
+      "category": "General / System",
+      "syntax": "ALHILO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PID",
+      "title": "PID (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "PID\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CLAMP",
+      "title": "CLAMP (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "CLAMP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FILTER",
+      "title": "FILTER (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "FILTER\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEADBAND",
+      "title": "DEADBAND (General / System)",
+      "category": "General / System",
+      "syntax": "DEADBAND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RANDINT",
+      "title": "RANDINT (General / System)",
+      "category": "General / System",
+      "syntax": "RANDINT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TOREAL",
+      "title": "TOREAL (General / System)",
+      "category": "General / System",
+      "syntax": "TOREAL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TOINT",
+      "title": "TOINT (General / System)",
+      "category": "General / System",
+      "syntax": "TOINT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STOP",
+      "title": "STOP (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "STOP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "REFWRITE",
+      "title": "REFWRITE (General / System)",
+      "category": "General / System",
+      "syntax": "REFWRITE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ALRATE",
+      "title": "ALRATE (General / System)",
+      "category": "General / System",
+      "syntax": "ALRATE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RANDSEED",
+      "title": "RANDSEED (General / System)",
+      "category": "General / System",
+      "syntax": "RANDSEED\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PEERLINK",
+      "title": "PEERLINK (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "PEERLINK\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SR",
+      "title": "SR (General / System)",
+      "category": "General / System",
+      "syntax": "SR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RANDREAL",
+      "title": "RANDREAL (General / System)",
+      "category": "General / System",
+      "syntax": "RANDREAL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETNUMR",
+      "title": "SETNUMR (General / System)",
+      "category": "General / System",
+      "syntax": "SETNUMR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETR",
+      "title": "SETR (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "SETR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RSTR",
+      "title": "RSTR (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "RSTR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INIT",
+      "title": "INIT (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "INIT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "YIELD",
+      "title": "YIELD (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "YIELD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RAMPSOAK",
+      "title": "RAMPSOAK (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "RAMPSOAK\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ALDEV",
+      "title": "ALDEV (General / System)",
+      "category": "General / System",
+      "syntax": "ALDEV\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GE",
+      "title": "GE (General / System)",
+      "category": "General / System",
+      "syntax": "GE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LT",
+      "title": "LT (General / System)",
+      "category": "General / System",
+      "syntax": "LT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GT",
+      "title": "GT (General / System)",
+      "category": "General / System",
+      "syntax": "GT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LE",
+      "title": "LE (General / System)",
+      "category": "General / System",
+      "syntax": "LE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "EQ",
+      "title": "EQ (General / System)",
+      "category": "General / System",
+      "syntax": "EQ\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NE",
+      "title": "NE (General / System)",
+      "category": "General / System",
+      "syntax": "NE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HALT",
+      "title": "HALT (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "HALT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PONOFF",
+      "title": "PONOFF (Coil / Bit Output)",
+      "category": "Coil / Bit Output",
+      "syntax": "PONOFF\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SUBSCRIB",
+      "title": "SUBSCRIB (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "SUBSCRIB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PUBLISH",
+      "title": "PUBLISH (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "PUBLISH\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRPRINT",
+      "title": "STRPRINT (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRPRINT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OUTWP",
+      "title": "OUTWP (General / System)",
+      "category": "General / System",
+      "syntax": "OUTWP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDPDPF",
+      "title": "ANDPDPF (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDPDPF\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDNDPF",
+      "title": "ANDNDPF (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDNDPF\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MOVE",
+      "title": "MOVE (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "MOVE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GOTO",
+      "title": "GOTO (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "GOTO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NGOTO",
+      "title": "NGOTO (General / System)",
+      "category": "General / System",
+      "syntax": "NGOTO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LABEL",
+      "title": "LABEL (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "LABEL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DLRX",
+      "title": "DLRX (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "DLRX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DLWX",
+      "title": "DLWX (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "DLWX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DECO",
+      "title": "DECO (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "DECO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ENCO",
+      "title": "ENCO (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "ENCO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SUMBITS",
+      "title": "SUMBITS (General / System)",
+      "category": "General / System",
+      "syntax": "SUMBITS\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ROUND",
+      "title": "ROUND (General / System)",
+      "category": "General / System",
+      "syntax": "ROUND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TRUNC",
+      "title": "TRUNC (General / System)",
+      "category": "General / System",
+      "syntax": "TRUNC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FRAC",
+      "title": "FRAC (General / System)",
+      "category": "General / System",
+      "syntax": "FRAC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ABS",
+      "title": "ABS (General / System)",
+      "category": "General / System",
+      "syntax": "ABS\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "BCDTO",
+      "title": "BCDTO (General / System)",
+      "category": "General / System",
+      "syntax": "BCDTO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TOBCD",
+      "title": "TOBCD (General / System)",
+      "category": "General / System",
+      "syntax": "TOBCD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GRAY",
+      "title": "GRAY (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "GRAY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SEG",
+      "title": "SEG (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "SEG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SHFL",
+      "title": "SHFL (General / System)",
+      "category": "General / System",
+      "syntax": "SHFL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SHFR",
+      "title": "SHFR (General / System)",
+      "category": "General / System",
+      "syntax": "SHFR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "USHFR",
+      "title": "USHFR (General / System)",
+      "category": "General / System",
+      "syntax": "USHFR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ROTL",
+      "title": "ROTL (General / System)",
+      "category": "General / System",
+      "syntax": "ROTL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ROTR",
+      "title": "ROTR (General / System)",
+      "category": "General / System",
+      "syntax": "ROTR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ONDTMR",
+      "title": "ONDTMR (General / System)",
+      "category": "General / System",
+      "syntax": "ONDTMR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OFFDTMR",
+      "title": "OFFDTMR (General / System)",
+      "category": "General / System",
+      "syntax": "OFFDTMR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TMRDOWN",
+      "title": "TMRDOWN (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "TMRDOWN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TMRADOWN",
+      "title": "TMRADOWN (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "TMRADOWN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDL",
+      "title": "ANDL (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORL",
+      "title": "ORL (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NOTL",
+      "title": "NOTL (General / System)",
+      "category": "General / System",
+      "syntax": "NOTL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PIDINIT",
+      "title": "PIDINIT (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "PIDINIT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DRUM",
+      "title": "DRUM (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "DRUM\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SG",
+      "title": "SG (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "SG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "JMP",
+      "title": "JMP (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "JMP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "EXIT",
+      "title": "EXIT (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "EXIT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RUN",
+      "title": "RUN (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "RUN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ENTASK",
+      "title": "ENTASK (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "ENTASK\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGSET",
+      "title": "SGSET (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "SGSET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGRST",
+      "title": "SGRST (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "SGRST\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGRSTR",
+      "title": "SGRSTR (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "SGRSTR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RD",
+      "title": "RD (General / System)",
+      "category": "General / System",
+      "syntax": "RD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGDIVRG",
+      "title": "SGDIVRG (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "SGDIVRG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TICKus",
+      "title": "TICKus (General / System)",
+      "category": "General / System",
+      "syntax": "TICKus\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TICKms",
+      "title": "TICKms (General / System)",
+      "category": "General / System",
+      "syntax": "TICKms\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?227?",
+      "title": "?227? (General / System)",
+      "category": "General / System",
+      "syntax": "?227?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?228?",
+      "title": "?228? (General / System)",
+      "category": "General / System",
+      "syntax": "?228?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?229?",
+      "title": "?229? (General / System)",
+      "category": "General / System",
+      "syntax": "?229?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?230?",
+      "title": "?230? (General / System)",
+      "category": "General / System",
+      "syntax": "?230?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "WT",
+      "title": "WT (General / System)",
+      "category": "General / System",
+      "syntax": "WT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OPENDEV",
+      "title": "OPENDEV (General / System)",
+      "category": "General / System",
+      "syntax": "OPENDEV\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CLOSE",
+      "title": "CLOSE (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "CLOSE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FILEOPEN",
+      "title": "FILEOPEN (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILEOPEN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "STREAMIN",
+      "title": "STREAMIN (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STREAMIN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "Parameter 2 (Length) must be decimal or an element (never 0x hex)."
+    },
+    {
+      "mnemonic": "MRX",
+      "title": "MRX (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "MRX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "Single-structure transfers require Register Count == structure WORD size."
+    },
+    {
+      "mnemonic": "MWX",
+      "title": "MWX (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "MWX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "Single-structure transfers require Register Count == structure WORD size."
+    },
+    {
+      "mnemonic": "STRFIND",
+      "title": "STRFIND (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRFIND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FOR",
+      "title": "FOR (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "FOR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NEXT",
+      "title": "NEXT (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "NEXT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "BREAK",
+      "title": "BREAK (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "BREAK\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CONTINUE",
+      "title": "CONTINUE (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "CONTINUE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRSUB",
+      "title": "STRSUB (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRSUB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRCMP",
+      "title": "STRCMP (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRCMP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEVREAD",
+      "title": "DEVREAD (General / System)",
+      "category": "General / System",
+      "syntax": "DEVREAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEVCLEAR",
+      "title": "DEVCLEAR (General / System)",
+      "category": "General / System",
+      "syntax": "DEVCLEAR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRGETB",
+      "title": "STRGETB (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRGETB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRPUTB",
+      "title": "STRPUTB (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRPUTB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CHECKSUM",
+      "title": "CHECKSUM (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "CHECKSUM\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NETTIME",
+      "title": "NETTIME (General / System)",
+      "category": "General / System",
+      "syntax": "NETTIME\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RESTART",
+      "title": "RESTART (General / System)",
+      "category": "General / System",
+      "syntax": "RESTART\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PACKETIN",
+      "title": "PACKETIN (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "PACKETIN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PACKETOUT",
+      "title": "PACKETOUT (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "PACKETOUT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "EMAIL",
+      "title": "EMAIL (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "EMAIL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DTDIFF",
+      "title": "DTDIFF (General / System)",
+      "category": "General / System",
+      "syntax": "DTDIFF\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DTOFFSET",
+      "title": "DTOFFSET (General / System)",
+      "category": "General / System",
+      "syntax": "DTOFFSET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STR2INT",
+      "title": "STR2INT (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STR2INT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STR2REAL",
+      "title": "STR2REAL (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STR2REAL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "NOW",
+      "title": "NOW (General / System)",
+      "category": "General / System",
+      "syntax": "NOW\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DT2EPOCH",
+      "title": "DT2EPOCH (General / System)",
+      "category": "General / System",
+      "syntax": "DT2EPOCH\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "EPOCH2DT",
+      "title": "EPOCH2DT (General / System)",
+      "category": "General / System",
+      "syntax": "EPOCH2DT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OPENTCP",
+      "title": "OPENTCP (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "OPENTCP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRTRIM",
+      "title": "STRTRIM (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRTRIM\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRTRUNC",
+      "title": "STRTRUNC (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRTRUNC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TCPLISTEN",
+      "title": "TCPLISTEN (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "TCPLISTEN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "REF",
+      "title": "REF (General / System)",
+      "category": "General / System",
+      "syntax": "REF\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "JMPI",
+      "title": "JMPI (Stage Programming)",
+      "category": "Stage Programming",
+      "syntax": "JMPI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MOVER",
+      "title": "MOVER (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "MOVER\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MEMCOPY",
+      "title": "MEMCOPY (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "MEMCOPY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRDLT",
+      "title": "STRDLT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRDLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDDLT",
+      "title": "ANDDLT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ANDDLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ORDLT",
+      "title": "ORDLT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "ORDLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SUSPEND",
+      "title": "SUSPEND (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "SUSPEND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SUMR",
+      "title": "SUMR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "SUMR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AVGR",
+      "title": "AVGR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "AVGR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MINR",
+      "title": "MINR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "MINR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MAXR",
+      "title": "MAXR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "MAXR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LDREFPRM",
+      "title": "LDREFPRM (General / System)",
+      "category": "General / System",
+      "syntax": "LDREFPRM\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTTBLLD",
+      "title": "CTTBLLD (General / System)",
+      "category": "General / System",
+      "syntax": "CTTBLLD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTROMWRT",
+      "title": "CTROMWRT (General / System)",
+      "category": "General / System",
+      "syntax": "CTROMWRT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTTBLCLR",
+      "title": "CTTBLCLR (General / System)",
+      "category": "General / System",
+      "syntax": "CTTBLCLR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTRUNPOS",
+      "title": "CTRUNPOS (General / System)",
+      "category": "General / System",
+      "syntax": "CTRUNPOS\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTRUNVEL",
+      "title": "CTRUNVEL (General / System)",
+      "category": "General / System",
+      "syntax": "CTRUNVEL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTDYNVEL",
+      "title": "CTDYNVEL (General / System)",
+      "category": "General / System",
+      "syntax": "CTDYNVEL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTDYNPOS",
+      "title": "CTDYNPOS (General / System)",
+      "category": "General / System",
+      "syntax": "CTDYNPOS\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTTBLADD",
+      "title": "CTTBLADD (General / System)",
+      "category": "General / System",
+      "syntax": "CTTBLADD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTTBLEDT",
+      "title": "CTTBLEDT (General / System)",
+      "category": "General / System",
+      "syntax": "CTTBLEDT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTPLSADD",
+      "title": "CTPLSADD (General / System)",
+      "category": "General / System",
+      "syntax": "CTPLSADD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTPLSEDT",
+      "title": "CTPLSEDT (General / System)",
+      "category": "General / System",
+      "syntax": "CTPLSEDT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTUPDLVL",
+      "title": "CTUPDLVL (General / System)",
+      "category": "General / System",
+      "syntax": "CTUPDLVL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTREGRD",
+      "title": "CTREGRD (General / System)",
+      "category": "General / System",
+      "syntax": "CTREGRD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTREGWR",
+      "title": "CTREGWR (General / System)",
+      "category": "General / System",
+      "syntax": "CTREGWR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TIMEPROP",
+      "title": "TIMEPROP (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "TIMEPROP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SLOPE",
+      "title": "SLOPE (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "SLOPE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETTIME",
+      "title": "SETTIME (General / System)",
+      "category": "General / System",
+      "syntax": "SETTIME\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INTEGRAT",
+      "title": "INTEGRAT (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "INTEGRAT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "REBOOT",
+      "title": "REBOOT (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "REBOOT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DTCMP",
+      "title": "DTCMP (General / System)",
+      "category": "General / System",
+      "syntax": "DTCMP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "REPEAT",
+      "title": "REPEAT (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "REPEAT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "UNTIL",
+      "title": "UNTIL (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "UNTIL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETUPSER",
+      "title": "SETUPSER (General / System)",
+      "category": "General / System",
+      "syntax": "SETUPSER\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEVWRITE",
+      "title": "DEVWRITE (General / System)",
+      "category": "General / System",
+      "syntax": "DEVWRITE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETUPNOD",
+      "title": "SETUPNOD (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "SETUPNOD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETUPIP",
+      "title": "SETUPIP (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "SETUPIP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HWINFO",
+      "title": "HWINFO (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "HWINFO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FREQCNT",
+      "title": "FREQCNT (General / System)",
+      "category": "General / System",
+      "syntax": "FREQCNT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FREQTMR",
+      "title": "FREQTMR (General / System)",
+      "category": "General / System",
+      "syntax": "FREQTMR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CNTDN",
+      "title": "CNTDN (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "CNTDN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTAXCFG",
+      "title": "CTAXCFG (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "CTAXCFG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTAXJOG",
+      "title": "CTAXJOG (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "CTAXJOG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTAXDYNP",
+      "title": "CTAXDYNP (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "CTAXDYNP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTAXTRAP",
+      "title": "CTAXTRAP (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "CTAXTRAP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTAXLIMT",
+      "title": "CTAXLIMT (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "CTAXLIMT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRCLEAR",
+      "title": "STRCLEAR (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRCLEAR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "WATCHDOG",
+      "title": "WATCHDOG (General / System)",
+      "category": "General / System",
+      "syntax": "WATCHDOG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DATAINFO",
+      "title": "DATAINFO (General / System)",
+      "category": "General / System",
+      "syntax": "DATAINFO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MEMCLEAR",
+      "title": "MEMCLEAR (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "MEMCLEAR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREAMOUT",
+      "title": "STREAMOUT (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STREAMOUT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ISCLEAR",
+      "title": "ISCLEAR (General / System)",
+      "category": "General / System",
+      "syntax": "ISCLEAR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LERP",
+      "title": "LERP (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "LERP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MOVEBIT",
+      "title": "MOVEBIT (General / System)",
+      "category": "General / System",
+      "syntax": "MOVEBIT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MAPIO",
+      "title": "MAPIO (General / System)",
+      "category": "General / System",
+      "syntax": "MAPIO\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "IF",
+      "title": "IF (General / System)",
+      "category": "General / System",
+      "syntax": "IF\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MIN",
+      "title": "MIN (General / System)",
+      "category": "General / System",
+      "syntax": "MIN\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MAX",
+      "title": "MAX (General / System)",
+      "category": "General / System",
+      "syntax": "MAX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SumIfEQ",
+      "title": "SumIfEQ (General / System)",
+      "category": "General / System",
+      "syntax": "SumIfEQ\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SumIfNE",
+      "title": "SumIfNE (General / System)",
+      "category": "General / System",
+      "syntax": "SumIfNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SumIfLE",
+      "title": "SumIfLE (General / System)",
+      "category": "General / System",
+      "syntax": "SumIfLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SumIfLT",
+      "title": "SumIfLT (General / System)",
+      "category": "General / System",
+      "syntax": "SumIfLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SumIfGE",
+      "title": "SumIfGE (General / System)",
+      "category": "General / System",
+      "syntax": "SumIfGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SumIfGT",
+      "title": "SumIfGT (General / System)",
+      "category": "General / System",
+      "syntax": "SumIfGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CountIfEQ",
+      "title": "CountIfEQ (General / System)",
+      "category": "General / System",
+      "syntax": "CountIfEQ\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CountIfNE",
+      "title": "CountIfNE (General / System)",
+      "category": "General / System",
+      "syntax": "CountIfNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CountIfLE",
+      "title": "CountIfLE (General / System)",
+      "category": "General / System",
+      "syntax": "CountIfLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CountIfLT",
+      "title": "CountIfLT (General / System)",
+      "category": "General / System",
+      "syntax": "CountIfLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CountIfGE",
+      "title": "CountIfGE (General / System)",
+      "category": "General / System",
+      "syntax": "CountIfGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CountIfGT",
+      "title": "CountIfGT (General / System)",
+      "category": "General / System",
+      "syntax": "CountIfGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PI",
+      "title": "PI (General / System)",
+      "category": "General / System",
+      "syntax": "PI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "E",
+      "title": "E (General / System)",
+      "category": "General / System",
+      "syntax": "E\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STDEVR",
+      "title": "STDEVR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "STDEVR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STDEVPR",
+      "title": "STDEVPR (Math / Process / PID)",
+      "category": "Math / Process / PID",
+      "syntax": "STDEVPR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRCASE",
+      "title": "STRCASE (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRCASE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRDELETE",
+      "title": "STRDELETE (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRDELETE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRINSERT",
+      "title": "STRINSERT (String / Memory / Conversion)",
+      "category": "String / Memory / Conversion",
+      "syntax": "STRINSERT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "BLKARRAY",
+      "title": "BLKARRAY (General / System)",
+      "category": "General / System",
+      "syntax": "BLKARRAY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CTAXDYNV",
+      "title": "CTAXDYNV (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "CTAXDYNV\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GSREGRD",
+      "title": "GSREGRD (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "GSREGRD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GSREGWR",
+      "title": "GSREGWR (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "GSREGWR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DNSLOOKUP",
+      "title": "DNSLOOKUP (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "DNSLOOKUP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PING",
+      "title": "PING (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "PING\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TMRAG",
+      "title": "TMRAG (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "TMRAG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "UDCG",
+      "title": "UDCG (Timer / Counter / Drum)",
+      "category": "Timer / Counter / Drum",
+      "syntax": "UDCG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OUTI",
+      "title": "OUTI (General / System)",
+      "category": "General / System",
+      "syntax": "OUTI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SETI",
+      "title": "SETI (General / System)",
+      "category": "General / System",
+      "syntax": "SETI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RSTI",
+      "title": "RSTI (General / System)",
+      "category": "General / System",
+      "syntax": "RSTI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INTCONFIG",
+      "title": "INTCONFIG (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "INTCONFIG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INTSUSPEND",
+      "title": "INTSUSPEND (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "INTSUSPEND\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INTRESUME",
+      "title": "INTRESUME (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "INTRESUME\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INTDECONFIG",
+      "title": "INTDECONFIG (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "INTDECONFIG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "EIPMSG",
+      "title": "EIPMSG (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "EIPMSG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "BLKARRWR",
+      "title": "BLKARRWR (General / System)",
+      "category": "General / System",
+      "syntax": "BLKARRWR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RX",
+      "title": "RX (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "RX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "WX",
+      "title": "WX (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "WX\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CALL",
+      "title": "CALL (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "CALL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RET",
+      "title": "RET (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "RET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RETC",
+      "title": "RETC (Program Control / Loops / Interrupts)",
+      "category": "Program Control / Loops / Interrupts",
+      "syntax": "RETC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ENDC",
+      "title": "ENDC (General / System)",
+      "category": "General / System",
+      "syntax": "ENDC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FILESEEK",
+      "title": "FILESEEK (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILESEEK\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILETRUNC",
+      "title": "FILETRUNC (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILETRUNC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILEDEL",
+      "title": "FILEDEL (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILEDEL\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILECOPY",
+      "title": "FILECOPY (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILECOPY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILENEWFLDR",
+      "title": "FILENEWFLDR (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILENEWFLDR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILEQUERY",
+      "title": "FILEQUERY (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILEQUERY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILEREAD",
+      "title": "FILEREAD (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILEREAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILEWRITE",
+      "title": "FILEWRITE (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILEWRITE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILECLOSE",
+      "title": "FILECLOSE (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILECLOSE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "FILELOG",
+      "title": "FILELOG (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILELOG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "AXCONFIG",
+      "title": "AXCONFIG (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXCONFIG\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXJOG",
+      "title": "AXJOG (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXJOG\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FILESYSCMD",
+      "title": "FILESYSCMD (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FILESYSCMD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "FileHandle parameter cannot be array-indexed."
+    },
+    {
+      "mnemonic": "?AXSEQUENCE?",
+      "title": "?AXSEQUENCE? (General / System)",
+      "category": "General / System",
+      "syntax": "?AXSEQUENCE?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?AXVELMODE?",
+      "title": "?AXVELMODE? (General / System)",
+      "category": "General / System",
+      "syntax": "?AXVELMODE?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXSETPROP",
+      "title": "AXSETPROP (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXSETPROP\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXHOME",
+      "title": "AXHOME (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXHOME\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXGEAR",
+      "title": "AXGEAR (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXGEAR\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?430?",
+      "title": "?430? (General / System)",
+      "category": "General / System",
+      "syntax": "?430?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?431?",
+      "title": "?431? (General / System)",
+      "category": "General / System",
+      "syntax": "?431?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXFOLLOW",
+      "title": "AXFOLLOW (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXFOLLOW\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXPOSTRAP",
+      "title": "AXPOSTRAP (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXPOSTRAP\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXPOSSCRV",
+      "title": "AXPOSSCRV (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXPOSSCRV\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXVEL",
+      "title": "AXVEL (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXVEL\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXRSTFAULT",
+      "title": "AXRSTFAULT (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXRSTFAULT\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXCAM",
+      "title": "AXCAM (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXCAM\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "COPY",
+      "title": "COPY (General / System)",
+      "category": "General / System",
+      "syntax": "COPY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HWOP",
+      "title": "HWOP (General / System)",
+      "category": "General / System",
+      "syntax": "HWOP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TDODECFG",
+      "title": "TDODECFG (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "TDODECFG\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TDOPLS",
+      "title": "TDOPLS (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "TDOPLS\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TDOPRESET",
+      "title": "TDOPRESET (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "TDOPRESET\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "BACKUP",
+      "title": "BACKUP (General / System)",
+      "category": "General / System",
+      "syntax": "BACKUP\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "COMMON_TIMER",
+      "title": "COMMON_TIMER (General / System)",
+      "category": "General / System",
+      "syntax": "COMMON_TIMER\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DEBOUNCE",
+      "title": "DEBOUNCE (General / System)",
+      "category": "General / System",
+      "syntax": "DEBOUNCE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FLASHER",
+      "title": "FLASHER (General / System)",
+      "category": "General / System",
+      "syntax": "FLASHER\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TIMEDOUT",
+      "title": "TIMEDOUT (General / System)",
+      "category": "General / System",
+      "syntax": "TIMEDOUT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "CALIBRATE",
+      "title": "CALIBRATE (General / System)",
+      "category": "General / System",
+      "syntax": "CALIBRATE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "INI",
+      "title": "INI (General / System)",
+      "category": "General / System",
+      "syntax": "INI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?460?",
+      "title": "?460? (General / System)",
+      "category": "General / System",
+      "syntax": "?460?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?461?",
+      "title": "?461? (General / System)",
+      "category": "General / System",
+      "syntax": "?461?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "?462?",
+      "title": "?462? (General / System)",
+      "category": "General / System",
+      "syntax": "?462?\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MQTTPUB",
+      "title": "MQTTPUB (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "MQTTPUB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MQTTSUB",
+      "title": "MQTTSUB (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "MQTTSUB\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "AXSCRIPT",
+      "title": "AXSCRIPT (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "AXSCRIPT\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "JSONPARSE",
+      "title": "JSONPARSE (JSON / Cryptography (2.11))",
+      "category": "JSON / Cryptography (2.11)",
+      "syntax": "JSONPARSE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "JSONBUILD",
+      "title": "JSONBUILD (JSON / Cryptography (2.11))",
+      "category": "JSON / Cryptography (2.11)",
+      "syntax": "JSONBUILD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HTTPCMD",
+      "title": "HTTPCMD (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "HTTPCMD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "PWMOUT",
+      "title": "PWMOUT (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "PWMOUT\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LIFOLOAD",
+      "title": "LIFOLOAD (General / System)",
+      "category": "General / System",
+      "syntax": "LIFOLOAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LIFOUNLOAD",
+      "title": "LIFOUNLOAD (General / System)",
+      "category": "General / System",
+      "syntax": "LIFOUNLOAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FIFOLOAD",
+      "title": "FIFOLOAD (General / System)",
+      "category": "General / System",
+      "syntax": "FIFOLOAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FIFOUNLOAD",
+      "title": "FIFOUNLOAD (General / System)",
+      "category": "General / System",
+      "syntax": "FIFOUNLOAD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "LIFORESET",
+      "title": "LIFORESET (General / System)",
+      "category": "General / System",
+      "syntax": "LIFORESET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FIFORESET",
+      "title": "FIFORESET (General / System)",
+      "category": "General / System",
+      "syntax": "FIFORESET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRCOPY",
+      "title": "STRCOPY (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRCOPY\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STRCOPYR",
+      "title": "STRCOPYR (Contact / Relational)",
+      "category": "Contact / Relational",
+      "syntax": "STRCOPYR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "RANGECHECK",
+      "title": "RANGECHECK (General / System)",
+      "category": "General / System",
+      "syntax": "RANGECHECK\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FTPGET",
+      "title": "FTPGET (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FTPGET\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "FTPPUT",
+      "title": "FTPPUT (File System / FTP)",
+      "category": "File System / FTP",
+      "syntax": "FTPPUT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGSETI",
+      "title": "SGSETI (General / System)",
+      "category": "General / System",
+      "syntax": "SGSETI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SGRSTI",
+      "title": "SGRSTI (General / System)",
+      "category": "General / System",
+      "syntax": "SGRSTI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "DMLOGGER",
+      "title": "DMLOGGER (Custom Protocol / IIoT / Network)",
+      "category": "Custom Protocol / IIoT / Network",
+      "syntax": "DMLOGGER\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "SPI",
+      "title": "SPI (General / System)",
+      "category": "General / System",
+      "syntax": "SPI\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HWCONFIG",
+      "title": "HWCONFIG (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "HWCONFIG\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "TESTNUM",
+      "title": "TESTNUM (General / System)",
+      "category": "General / System",
+      "syntax": "TESTNUM\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HSEDGE",
+      "title": "HSEDGE (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "HSEDGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HSCNT",
+      "title": "HSCNT (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "HSCNT\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "HSPULSEC",
+      "title": "HSPULSEC (High-Speed I/O / Motion / PWM / TDO)",
+      "category": "High-Speed I/O / Motion / PWM / TDO",
+      "syntax": "HSPULSEC\t<params>",
+      "supports_brx": true,
+      "supports_sim": false,
+      "notes": ""
+    },
+    {
+      "mnemonic": "GOTOUNC",
+      "title": "GOTOUNC (General / System)",
+      "category": "General / System",
+      "syntax": "GOTOUNC\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MSREGRD",
+      "title": "MSREGRD (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "MSREGRD\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "MSREGWR",
+      "title": "MSREGWR (Standard Protocol / Hardware)",
+      "category": "Standard Protocol / Hardware",
+      "syntax": "MSREGWR\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREXPE",
+      "title": "STREXPE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "STREXPE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREXPNE",
+      "title": "STREXPNE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "STREXPNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREXPGE",
+      "title": "STREXPGE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "STREXPGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREXPLT",
+      "title": "STREXPLT (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "STREXPLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREXPGT",
+      "title": "STREXPGT (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "STREXPGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "STREXPLE",
+      "title": "STREXPLE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "STREXPLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDEXPE",
+      "title": "ANDEXPE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "ANDEXPE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDEXPNE",
+      "title": "ANDEXPNE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "ANDEXPNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDEXPGE",
+      "title": "ANDEXPGE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "ANDEXPGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDEXPLT",
+      "title": "ANDEXPLT (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "ANDEXPLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDEXPGT",
+      "title": "ANDEXPGT (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "ANDEXPGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ANDEXPLE",
+      "title": "ANDEXPLE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "ANDEXPLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OREXPE",
+      "title": "OREXPE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "OREXPE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OREXPNE",
+      "title": "OREXPNE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "OREXPNE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OREXPGE",
+      "title": "OREXPGE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "OREXPGE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OREXPLT",
+      "title": "OREXPLT (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "OREXPLT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OREXPGT",
+      "title": "OREXPGT (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "OREXPGT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "OREXPLE",
+      "title": "OREXPLE (Expression Relational Contact (2.10+))",
+      "category": "Expression Relational Contact (2.10+)",
+      "syntax": "OREXPLE\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": ""
+    },
+    {
+      "mnemonic": "ENCRYPT",
+      "title": "ENCRYPT (JSON / Cryptography (2.11))",
+      "category": "JSON / Cryptography (2.11)",
+      "syntax": "ENCRYPT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "New in Do-more 2.11: Ascon-128 cipher on BYTE buffer or STRING using Private Key + Nonce."
+    },
+    {
+      "mnemonic": "DECRYPT",
+      "title": "DECRYPT (JSON / Cryptography (2.11))",
+      "category": "JSON / Cryptography (2.11)",
+      "syntax": "DECRYPT\t<params>",
+      "supports_brx": true,
+      "supports_sim": true,
+      "notes": "New in Do-more 2.11: Ascon-128 cipher on BYTE buffer or STRING using Private Key + Nonce."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Do-more Designer 2.11.x & BRX PLC MCP Server for Windows 11 (V4.3)."""
+"""Do-more Designer 2.11.2 & BRX PLC MCP Server (92 Tools, 7 KBs, 7 Resources, 4 Prompts)."""
 
-__version__ = "4.3.0"
-__target_dmd_version__ = "2.11.x"
+__version__ = "5.0.0"
+__all__ = ["__version__"]

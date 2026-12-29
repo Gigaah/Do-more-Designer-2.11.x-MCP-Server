@@ -1,0 +1,3862 @@
+{
+  "generated_utc": "2026-12-29T00:26:51.538931+00:00",
+  "bin_dir": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin",
+  "profiles_dir": "C:\\Users\\Public\\Documents\\Do-more\\Profiles",
+  "source": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin\\KBDmR.snn",
+  "count": 175,
+  "nicknames": [
+    {
+      "element": "DST0",
+      "block": "DST",
+      "index": 0,
+      "nickname": "$ScanCounter",
+      "description": "Total scans since last STOP->RUN transition"
+    },
+    {
+      "element": "DST1",
+      "block": "DST",
+      "index": 1,
+      "nickname": "$ScanTime",
+      "description": "Filtered average scan time in microseconds"
+    },
+    {
+      "element": "DST2",
+      "block": "DST",
+      "index": 2,
+      "nickname": "$MinScanTime",
+      "description": "Shortest scan time in microseconds"
+    },
+    {
+      "element": "DST3",
+      "block": "DST",
+      "index": 3,
+      "nickname": "$MaxScanTime",
+      "description": "Longest scan time in microseconds"
+    },
+    {
+      "element": "DST4",
+      "block": "DST",
+      "index": 4,
+      "nickname": "$ElapsedTicks",
+      "description": "Last scan elapsed time in microseconds"
+    },
+    {
+      "element": "DST5",
+      "block": "DST",
+      "index": 5,
+      "nickname": "$Errors",
+      "description": ""
+    },
+    {
+      "element": "DST6",
+      "block": "DST",
+      "index": 6,
+      "nickname": "$Warnings",
+      "description": ""
+    },
+    {
+      "element": "DST7",
+      "block": "DST",
+      "index": 7,
+      "nickname": "$Info",
+      "description": ""
+    },
+    {
+      "element": "DST8",
+      "block": "DST",
+      "index": 8,
+      "nickname": "$InvalidInstAddr",
+      "description": ""
+    },
+    {
+      "element": "DST9",
+      "block": "DST",
+      "index": 9,
+      "nickname": "$PgmErrorAddr",
+      "description": ""
+    },
+    {
+      "element": "DST10",
+      "block": "DST",
+      "index": 10,
+      "nickname": "$PLCMode",
+      "description": "Current PLC mode: 2=STOP/PROGRAM, 3=RUN"
+    },
+    {
+      "element": "DST11",
+      "block": "DST",
+      "index": 11,
+      "nickname": "$PLCStatus",
+      "description": ""
+    },
+    {
+      "element": "DST12",
+      "block": "DST",
+      "index": 12,
+      "nickname": "$FirmwareRev",
+      "description": ""
+    },
+    {
+      "element": "DST13",
+      "block": "DST",
+      "index": 13,
+      "nickname": "$DomoreRev",
+      "description": ""
+    },
+    {
+      "element": "DST14",
+      "block": "DST",
+      "index": 14,
+      "nickname": "$HardwareRev",
+      "description": ""
+    },
+    {
+      "element": "DST15",
+      "block": "DST",
+      "index": 15,
+      "nickname": "$BooterRev",
+      "description": ""
+    },
+    {
+      "element": "DST16",
+      "block": "DST",
+      "index": 16,
+      "nickname": "$FPGARev",
+      "description": ""
+    },
+    {
+      "element": "DST17",
+      "block": "DST",
+      "index": 17,
+      "nickname": "$NodeNumber",
+      "description": ""
+    },
+    {
+      "element": "DST18",
+      "block": "DST",
+      "index": 18,
+      "nickname": "$IPAddress",
+      "description": "Primary Ethernet IPv4 address (32-bit packed)"
+    },
+    {
+      "element": "DST19",
+      "block": "DST",
+      "index": 19,
+      "nickname": "$NetMask",
+      "description": "Primary Ethernet Subnet Mask (32-bit packed)"
+    },
+    {
+      "element": "DST20",
+      "block": "DST",
+      "index": 20,
+      "nickname": "$Gateway",
+      "description": "Primary Ethernet Gateway IP (32-bit packed)"
+    },
+    {
+      "element": "DST21",
+      "block": "DST",
+      "index": 21,
+      "nickname": "$UTC",
+      "description": ""
+    },
+    {
+      "element": "DST22",
+      "block": "DST",
+      "index": 22,
+      "nickname": "$LocalTime",
+      "description": ""
+    },
+    {
+      "element": "DST23",
+      "block": "DST",
+      "index": 23,
+      "nickname": "$WatchdogTimeVal",
+      "description": ""
+    },
+    {
+      "element": "DST24",
+      "block": "DST",
+      "index": 24,
+      "nickname": "$DefaultBlockVer",
+      "description": ""
+    },
+    {
+      "element": "DST25",
+      "block": "DST",
+      "index": 25,
+      "nickname": "$DefaultHeapVer",
+      "description": ""
+    },
+    {
+      "element": "DST26",
+      "block": "DST",
+      "index": 26,
+      "nickname": "$IOVerifyTimeout",
+      "description": ""
+    },
+    {
+      "element": "DST27",
+      "block": "DST",
+      "index": 27,
+      "nickname": "$IOVerifyLastTO",
+      "description": ""
+    },
+    {
+      "element": "DST28",
+      "block": "DST",
+      "index": 28,
+      "nickname": "$IOMasterErrors",
+      "description": ""
+    },
+    {
+      "element": "DST29",
+      "block": "DST",
+      "index": 29,
+      "nickname": "$PLCType",
+      "description": ""
+    },
+    {
+      "element": "DST30",
+      "block": "DST",
+      "index": 30,
+      "nickname": "$LastError1",
+      "description": ""
+    },
+    {
+      "element": "DST31",
+      "block": "DST",
+      "index": 31,
+      "nickname": "$LastErrorAddr1",
+      "description": ""
+    },
+    {
+      "element": "DST32",
+      "block": "DST",
+      "index": 32,
+      "nickname": "$LastError2",
+      "description": ""
+    },
+    {
+      "element": "DST33",
+      "block": "DST",
+      "index": 33,
+      "nickname": "$LastErrorAddr2",
+      "description": ""
+    },
+    {
+      "element": "DST34",
+      "block": "DST",
+      "index": 34,
+      "nickname": "$LastError3",
+      "description": ""
+    },
+    {
+      "element": "DST35",
+      "block": "DST",
+      "index": 35,
+      "nickname": "$LastErrorAddr3",
+      "description": ""
+    },
+    {
+      "element": "DST36",
+      "block": "DST",
+      "index": 36,
+      "nickname": "$LastError4",
+      "description": ""
+    },
+    {
+      "element": "DST37",
+      "block": "DST",
+      "index": 37,
+      "nickname": "$LastErrorAddr4",
+      "description": ""
+    },
+    {
+      "element": "DST38",
+      "block": "DST",
+      "index": 38,
+      "nickname": "$LastProtoError",
+      "description": ""
+    },
+    {
+      "element": "DST39",
+      "block": "DST",
+      "index": 39,
+      "nickname": "$InhibitErrors",
+      "description": ""
+    },
+    {
+      "element": "DST40",
+      "block": "DST",
+      "index": 40,
+      "nickname": "$EthDroppedPkts",
+      "description": ""
+    },
+    {
+      "element": "DST41",
+      "block": "DST",
+      "index": 41,
+      "nickname": "$EthStoppedIntr",
+      "description": ""
+    },
+    {
+      "element": "DST42",
+      "block": "DST",
+      "index": 42,
+      "nickname": "$EthSendErrors",
+      "description": ""
+    },
+    {
+      "element": "DST43",
+      "block": "DST",
+      "index": 43,
+      "nickname": "$EthPktsReceived",
+      "description": ""
+    },
+    {
+      "element": "DST44",
+      "block": "DST",
+      "index": 44,
+      "nickname": "$EthPktsSent",
+      "description": ""
+    },
+    {
+      "element": "DST45",
+      "block": "DST",
+      "index": 45,
+      "nickname": "$TuneDeadBand",
+      "description": ""
+    },
+    {
+      "element": "DST46",
+      "block": "DST",
+      "index": 46,
+      "nickname": "$TuneSampleTime",
+      "description": ""
+    },
+    {
+      "element": "DST47",
+      "block": "DST",
+      "index": 47,
+      "nickname": "$TuneMinPVChange",
+      "description": ""
+    },
+    {
+      "element": "DST48",
+      "block": "DST",
+      "index": 48,
+      "nickname": "$TuneOutputBump",
+      "description": ""
+    },
+    {
+      "element": "DST49",
+      "block": "DST",
+      "index": 49,
+      "nickname": "$EthMissedFrames",
+      "description": ""
+    },
+    {
+      "element": "DST50",
+      "block": "DST",
+      "index": 50,
+      "nickname": "$InstalledPOM",
+      "description": ""
+    },
+    {
+      "element": "DST51",
+      "block": "DST",
+      "index": 51,
+      "nickname": "$FatalTermCode",
+      "description": ""
+    },
+    {
+      "element": "DST52",
+      "block": "DST",
+      "index": 52,
+      "nickname": "$ActiveSessions",
+      "description": ""
+    },
+    {
+      "element": "DST53",
+      "block": "DST",
+      "index": 53,
+      "nickname": "$PLCSubType",
+      "description": ""
+    },
+    {
+      "element": "DST54",
+      "block": "DST",
+      "index": 54,
+      "nickname": "$POMIpSetupSrc",
+      "description": ""
+    },
+    {
+      "element": "DST55",
+      "block": "DST",
+      "index": 55,
+      "nickname": "$POMIpAddress",
+      "description": ""
+    },
+    {
+      "element": "DST56",
+      "block": "DST",
+      "index": 56,
+      "nickname": "$POMIpNetmask",
+      "description": ""
+    },
+    {
+      "element": "DST57",
+      "block": "DST",
+      "index": 57,
+      "nickname": "$POMIpGateway",
+      "description": ""
+    },
+    {
+      "element": "DST58",
+      "block": "DST",
+      "index": 58,
+      "nickname": "$ProgramChecksum",
+      "description": ""
+    },
+    {
+      "element": "DST59",
+      "block": "DST",
+      "index": 59,
+      "nickname": "$DNSAddress",
+      "description": ""
+    },
+    {
+      "element": "DST60",
+      "block": "DST",
+      "index": 60,
+      "nickname": "$Keyswitch",
+      "description": ""
+    },
+    {
+      "element": "DST61",
+      "block": "DST",
+      "index": 61,
+      "nickname": "$SysMsgLevel",
+      "description": "System message log level: 0=off, 1=ERR, 2=ERR+MSG (DST61)"
+    },
+    {
+      "element": "DST62",
+      "block": "DST",
+      "index": 62,
+      "nickname": "$Eth2IpAddress",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST63",
+      "block": "DST",
+      "index": 63,
+      "nickname": "$Eth2Netmask",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST64",
+      "block": "DST",
+      "index": 64,
+      "nickname": "$Eth2Gateway",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST65",
+      "block": "DST",
+      "index": 65,
+      "nickname": "$Eth2DroppedPkts",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST66",
+      "block": "DST",
+      "index": 66,
+      "nickname": "$Eth2PktsReceivd",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST67",
+      "block": "DST",
+      "index": 67,
+      "nickname": "$Eth2PktsSent",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST68",
+      "block": "DST",
+      "index": 68,
+      "nickname": "$TLSTimeslice",
+      "description": ""
+    },
+    {
+      "element": "DST69",
+      "block": "DST",
+      "index": 69,
+      "nickname": "$EIPAdaptrStatus",
+      "description": "EtherNet/IP Adapter connection status word (DST69)"
+    },
+    {
+      "element": "DST70",
+      "block": "DST",
+      "index": 70,
+      "nickname": "$Eth2MACAddress",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    {
+      "element": "DST71",
+      "block": "DST",
+      "index": 71,
+      "nickname": "$POMMACAddress",
+      "description": "POM module MAC address (DST71)"
+    },
+    {
+      "element": "DST72",
+      "block": "DST",
+      "index": 72,
+      "nickname": "$EthPacketsFree",
+      "description": "Free Ethernet packet buffer count (DST72)"
+    },
+    {
+      "element": "DST73",
+      "block": "DST",
+      "index": 73,
+      "nickname": "$EthSecrtyPolicy",
+      "description": "2.10.2+ Encrypted Ethernet security policy bitmask (DST73)"
+    },
+    {
+      "element": "DST80",
+      "block": "DST",
+      "index": 80,
+      "nickname": "$POMProtoInfo0",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST81",
+      "block": "DST",
+      "index": 81,
+      "nickname": "$POMProtoInfo1",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST82",
+      "block": "DST",
+      "index": 82,
+      "nickname": "$POMProtoInfo2",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST83",
+      "block": "DST",
+      "index": 83,
+      "nickname": "$POMProtoInfo3",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST84",
+      "block": "DST",
+      "index": 84,
+      "nickname": "$POMProtoInfo4",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST85",
+      "block": "DST",
+      "index": 85,
+      "nickname": "$POMProtoInfo5",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST86",
+      "block": "DST",
+      "index": 86,
+      "nickname": "$POMProtoInfo6",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST87",
+      "block": "DST",
+      "index": 87,
+      "nickname": "$POMProtoInfo7",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST88",
+      "block": "DST",
+      "index": 88,
+      "nickname": "$POMProtoInfo8",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST89",
+      "block": "DST",
+      "index": 89,
+      "nickname": "$POMProtoInfo9",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    {
+      "element": "DST384",
+      "block": "DST",
+      "index": 384,
+      "nickname": "$TimeZone",
+      "description": ""
+    },
+    {
+      "element": "DST385",
+      "block": "DST",
+      "index": 385,
+      "nickname": "$WatchdogReboots",
+      "description": ""
+    },
+    {
+      "element": "DST386",
+      "block": "DST",
+      "index": 386,
+      "nickname": "$FailedLoginCnt",
+      "description": ""
+    },
+    {
+      "element": "DST387",
+      "block": "DST",
+      "index": 387,
+      "nickname": "$ProductID",
+      "description": ""
+    },
+    {
+      "element": "DST388",
+      "block": "DST",
+      "index": 388,
+      "nickname": "$ProductVersion",
+      "description": ""
+    },
+    {
+      "element": "DST389",
+      "block": "DST",
+      "index": 389,
+      "nickname": "$ImageBackup",
+      "description": ""
+    },
+    {
+      "element": "DST390",
+      "block": "DST",
+      "index": 390,
+      "nickname": "$ImageRestore",
+      "description": ""
+    },
+    {
+      "element": "DST391",
+      "block": "DST",
+      "index": 391,
+      "nickname": "$ImagePassword1",
+      "description": ""
+    },
+    {
+      "element": "DST392",
+      "block": "DST",
+      "index": 392,
+      "nickname": "$ImagePassword2",
+      "description": ""
+    },
+    {
+      "element": "DST410",
+      "block": "DST",
+      "index": 410,
+      "nickname": "$ModeChngFailed",
+      "description": ""
+    },
+    {
+      "element": "DST411",
+      "block": "DST",
+      "index": 411,
+      "nickname": "$DebugTrapAddr",
+      "description": ""
+    },
+    {
+      "element": "DST412",
+      "block": "DST",
+      "index": 412,
+      "nickname": "$AssertCode",
+      "description": "Firmware assertion diagnostic code (DST412)"
+    },
+    {
+      "element": "DST413",
+      "block": "DST",
+      "index": 413,
+      "nickname": "$ForceMinScan",
+      "description": "Forced minimum scan time in microseconds (DST413)"
+    },
+    {
+      "element": "DST414",
+      "block": "DST",
+      "index": 414,
+      "nickname": "$CryptoAuthErr",
+      "description": "2.11 Encrypted Ethernet authentication error counter (DST414)"
+    },
+    {
+      "element": "DST415",
+      "block": "DST",
+      "index": 415,
+      "nickname": "$CryptoTokenErr",
+      "description": "2.11 Encrypted Ethernet token error counter (DST415)"
+    },
+    {
+      "element": "DST509",
+      "block": "DST",
+      "index": 509,
+      "nickname": "$ProbeAddr",
+      "description": ""
+    },
+    {
+      "element": "DST510",
+      "block": "DST",
+      "index": 510,
+      "nickname": "$NScan",
+      "description": ""
+    },
+    {
+      "element": "ST0",
+      "block": "ST",
+      "index": 0,
+      "nickname": "$FirstScan",
+      "description": ""
+    },
+    {
+      "element": "ST1",
+      "block": "ST",
+      "index": 1,
+      "nickname": "$On",
+      "description": ""
+    },
+    {
+      "element": "ST2",
+      "block": "ST",
+      "index": 2,
+      "nickname": "$Off",
+      "description": ""
+    },
+    {
+      "element": "ST3",
+      "block": "ST",
+      "index": 3,
+      "nickname": "$1Minute",
+      "description": ""
+    },
+    {
+      "element": "ST4",
+      "block": "ST",
+      "index": 4,
+      "nickname": "$1Second",
+      "description": ""
+    },
+    {
+      "element": "ST5",
+      "block": "ST",
+      "index": 5,
+      "nickname": "$100ms",
+      "description": ""
+    },
+    {
+      "element": "ST6",
+      "block": "ST",
+      "index": 6,
+      "nickname": "$50ms",
+      "description": ""
+    },
+    {
+      "element": "ST7",
+      "block": "ST",
+      "index": 7,
+      "nickname": "$ScanToggle",
+      "description": ""
+    },
+    {
+      "element": "ST8",
+      "block": "ST",
+      "index": 8,
+      "nickname": "$LastScan",
+      "description": ""
+    },
+    {
+      "element": "ST9",
+      "block": "ST",
+      "index": 9,
+      "nickname": "$ForcesActive",
+      "description": ""
+    },
+    {
+      "element": "ST10",
+      "block": "ST",
+      "index": 10,
+      "nickname": "$HasErrors",
+      "description": ""
+    },
+    {
+      "element": "ST11",
+      "block": "ST",
+      "index": 11,
+      "nickname": "$HasWarnings",
+      "description": ""
+    },
+    {
+      "element": "ST12",
+      "block": "ST",
+      "index": 12,
+      "nickname": "$HasInfo",
+      "description": ""
+    },
+    {
+      "element": "ST13",
+      "block": "ST",
+      "index": 13,
+      "nickname": "$WatchdogReboot",
+      "description": ""
+    },
+    {
+      "element": "ST14",
+      "block": "ST",
+      "index": 14,
+      "nickname": "$ModuleFailed",
+      "description": ""
+    },
+    {
+      "element": "ST15",
+      "block": "ST",
+      "index": 15,
+      "nickname": "$PgmModeRestart",
+      "description": ""
+    },
+    {
+      "element": "ST16",
+      "block": "ST",
+      "index": 16,
+      "nickname": "$TermRunMode",
+      "description": ""
+    },
+    {
+      "element": "ST17",
+      "block": "ST",
+      "index": 17,
+      "nickname": "$SerFifoOverflow",
+      "description": ""
+    },
+    {
+      "element": "ST18",
+      "block": "ST",
+      "index": 18,
+      "nickname": "$RetErrOnBadReq",
+      "description": ""
+    },
+    {
+      "element": "ST19",
+      "block": "ST",
+      "index": 19,
+      "nickname": "$IsSimulator",
+      "description": ""
+    },
+    {
+      "element": "ST20",
+      "block": "ST",
+      "index": 20,
+      "nickname": "$StartPgmUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST21",
+      "block": "ST",
+      "index": 21,
+      "nickname": "$InhPgmUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST22",
+      "block": "ST",
+      "index": 22,
+      "nickname": "$EndPgmUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST23",
+      "block": "ST",
+      "index": 23,
+      "nickname": "$TimeSynced",
+      "description": ""
+    },
+    {
+      "element": "ST24",
+      "block": "ST",
+      "index": 24,
+      "nickname": "$HwWatchdogMode",
+      "description": ""
+    },
+    {
+      "element": "ST25",
+      "block": "ST",
+      "index": 25,
+      "nickname": "$DisableHwWdog",
+      "description": ""
+    },
+    {
+      "element": "ST32",
+      "block": "ST",
+      "index": 32,
+      "nickname": "$DisableMemtest",
+      "description": ""
+    },
+    {
+      "element": "ST33",
+      "block": "ST",
+      "index": 33,
+      "nickname": "$EnableDebug",
+      "description": ""
+    },
+    {
+      "element": "ST34",
+      "block": "ST",
+      "index": 34,
+      "nickname": "$EnablePowerFlow",
+      "description": ""
+    },
+    {
+      "element": "ST35",
+      "block": "ST",
+      "index": 35,
+      "nickname": "$EnableNScan",
+      "description": ""
+    },
+    {
+      "element": "ST36",
+      "block": "ST",
+      "index": 36,
+      "nickname": "$EnableMsgDump",
+      "description": "Enable protocol diagnostic dump to DMLogger (ST36)"
+    },
+    {
+      "element": "ST37",
+      "block": "ST",
+      "index": 37,
+      "nickname": "$DisableSwWdog",
+      "description": ""
+    },
+    {
+      "element": "ST38",
+      "block": "ST",
+      "index": 38,
+      "nickname": "$DumpToSecAdaptr",
+      "description": "Route DMLogger dump to secondary ECOMEX adapter (ST38)"
+    },
+    {
+      "element": "ST128",
+      "block": "ST",
+      "index": 128,
+      "nickname": "$WatchdogTimeout",
+      "description": ""
+    },
+    {
+      "element": "ST129",
+      "block": "ST",
+      "index": 129,
+      "nickname": "$IndexError",
+      "description": ""
+    },
+    {
+      "element": "ST130",
+      "block": "ST",
+      "index": 130,
+      "nickname": "$MemoryError",
+      "description": ""
+    },
+    {
+      "element": "ST131",
+      "block": "ST",
+      "index": 131,
+      "nickname": "$InvalidInstr",
+      "description": ""
+    },
+    {
+      "element": "ST132",
+      "block": "ST",
+      "index": 132,
+      "nickname": "$OutOfRange",
+      "description": ""
+    },
+    {
+      "element": "ST133",
+      "block": "ST",
+      "index": 133,
+      "nickname": "$Overflow",
+      "description": ""
+    },
+    {
+      "element": "ST134",
+      "block": "ST",
+      "index": 134,
+      "nickname": "$InstIOChanged",
+      "description": ""
+    },
+    {
+      "element": "ST135",
+      "block": "ST",
+      "index": 135,
+      "nickname": "$IOConfigError",
+      "description": ""
+    },
+    {
+      "element": "ST136",
+      "block": "ST",
+      "index": 136,
+      "nickname": "$IOMapError",
+      "description": ""
+    },
+    {
+      "element": "ST137",
+      "block": "ST",
+      "index": 137,
+      "nickname": "$LoopTuning",
+      "description": ""
+    },
+    {
+      "element": "ST138",
+      "block": "ST",
+      "index": 138,
+      "nickname": "$MathStackOvrflw",
+      "description": ""
+    },
+    {
+      "element": "ST139",
+      "block": "ST",
+      "index": 139,
+      "nickname": "$FileSystemError",
+      "description": ""
+    },
+    {
+      "element": "ST140",
+      "block": "ST",
+      "index": 140,
+      "nickname": "$BufferOverflow",
+      "description": ""
+    },
+    {
+      "element": "ST141",
+      "block": "ST",
+      "index": 141,
+      "nickname": "$DivideByZero",
+      "description": ""
+    },
+    {
+      "element": "ST142",
+      "block": "ST",
+      "index": 142,
+      "nickname": "$DriverLoadError",
+      "description": ""
+    },
+    {
+      "element": "ST143",
+      "block": "ST",
+      "index": 143,
+      "nickname": "$DriverError",
+      "description": ""
+    },
+    {
+      "element": "ST144",
+      "block": "ST",
+      "index": 144,
+      "nickname": "$SystemStopped",
+      "description": ""
+    },
+    {
+      "element": "ST145",
+      "block": "ST",
+      "index": 145,
+      "nickname": "$QueuesFlushed",
+      "description": ""
+    },
+    {
+      "element": "ST146",
+      "block": "ST",
+      "index": 146,
+      "nickname": "$CommStackOverrn",
+      "description": ""
+    },
+    {
+      "element": "ST147",
+      "block": "ST",
+      "index": 147,
+      "nickname": "$InstrTerminated",
+      "description": ""
+    },
+    {
+      "element": "ST148",
+      "block": "ST",
+      "index": 148,
+      "nickname": "$CriticalIOError",
+      "description": ""
+    },
+    {
+      "element": "ST149",
+      "block": "ST",
+      "index": 149,
+      "nickname": "$BatteryLow",
+      "description": ""
+    },
+    {
+      "element": "ST150",
+      "block": "ST",
+      "index": 150,
+      "nickname": "$LoginLockedOut",
+      "description": ""
+    },
+    {
+      "element": "ST151",
+      "block": "ST",
+      "index": 151,
+      "nickname": "$IndexRealigned",
+      "description": ""
+    },
+    {
+      "element": "ST152",
+      "block": "ST",
+      "index": 152,
+      "nickname": "$IOError",
+      "description": ""
+    },
+    {
+      "element": "ST153",
+      "block": "ST",
+      "index": 153,
+      "nickname": "$EthMasterError",
+      "description": ""
+    },
+    {
+      "element": "ST154",
+      "block": "ST",
+      "index": 154,
+      "nickname": "$EthSlaveOffline",
+      "description": ""
+    },
+    {
+      "element": "ST155",
+      "block": "ST",
+      "index": 155,
+      "nickname": "$IsrOverload",
+      "description": ""
+    },
+    {
+      "element": "ST156",
+      "block": "ST",
+      "index": 156,
+      "nickname": "$QueueFull",
+      "description": "Internal message queue full flag (ST156)"
+    },
+    {
+      "element": "ST192",
+      "block": "ST",
+      "index": 192,
+      "nickname": "$PgmSwitchActive",
+      "description": ""
+    },
+    {
+      "element": "ST193",
+      "block": "ST",
+      "index": 193,
+      "nickname": "$CurPgmBuffer",
+      "description": ""
+    },
+    {
+      "element": "ST194",
+      "block": "ST",
+      "index": 194,
+      "nickname": "$SysConfigUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST200",
+      "block": "ST",
+      "index": 200,
+      "nickname": "$PgmROMUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST201",
+      "block": "ST",
+      "index": 201,
+      "nickname": "$SysCfgROMUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST202",
+      "block": "ST",
+      "index": 202,
+      "nickname": "$DocROMUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST203",
+      "block": "ST",
+      "index": 203,
+      "nickname": "$SysSetROMUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST204",
+      "block": "ST",
+      "index": 204,
+      "nickname": "$UserROMUpdate",
+      "description": ""
+    },
+    {
+      "element": "ST768",
+      "block": "ST",
+      "index": 768,
+      "nickname": "$SummerTime",
+      "description": ""
+    },
+    {
+      "element": "SDT0",
+      "block": "SDT",
+      "index": 0,
+      "nickname": "$Now",
+      "description": ""
+    },
+    {
+      "element": "SDT1",
+      "block": "SDT",
+      "index": 1,
+      "nickname": "$SysShutdown",
+      "description": ""
+    },
+    {
+      "element": "SDT2",
+      "block": "SDT",
+      "index": 2,
+      "nickname": "$SysStartup",
+      "description": ""
+    }
+  ],
+  "by_element": {
+    "DST0": {
+      "element": "DST0",
+      "block": "DST",
+      "index": 0,
+      "nickname": "$ScanCounter",
+      "description": "Total scans since last STOP->RUN transition"
+    },
+    "DST1": {
+      "element": "DST1",
+      "block": "DST",
+      "index": 1,
+      "nickname": "$ScanTime",
+      "description": "Filtered average scan time in microseconds"
+    },
+    "DST2": {
+      "element": "DST2",
+      "block": "DST",
+      "index": 2,
+      "nickname": "$MinScanTime",
+      "description": "Shortest scan time in microseconds"
+    },
+    "DST3": {
+      "element": "DST3",
+      "block": "DST",
+      "index": 3,
+      "nickname": "$MaxScanTime",
+      "description": "Longest scan time in microseconds"
+    },
+    "DST4": {
+      "element": "DST4",
+      "block": "DST",
+      "index": 4,
+      "nickname": "$ElapsedTicks",
+      "description": "Last scan elapsed time in microseconds"
+    },
+    "DST5": {
+      "element": "DST5",
+      "block": "DST",
+      "index": 5,
+      "nickname": "$Errors",
+      "description": ""
+    },
+    "DST6": {
+      "element": "DST6",
+      "block": "DST",
+      "index": 6,
+      "nickname": "$Warnings",
+      "description": ""
+    },
+    "DST7": {
+      "element": "DST7",
+      "block": "DST",
+      "index": 7,
+      "nickname": "$Info",
+      "description": ""
+    },
+    "DST8": {
+      "element": "DST8",
+      "block": "DST",
+      "index": 8,
+      "nickname": "$InvalidInstAddr",
+      "description": ""
+    },
+    "DST9": {
+      "element": "DST9",
+      "block": "DST",
+      "index": 9,
+      "nickname": "$PgmErrorAddr",
+      "description": ""
+    },
+    "DST10": {
+      "element": "DST10",
+      "block": "DST",
+      "index": 10,
+      "nickname": "$PLCMode",
+      "description": "Current PLC mode: 2=STOP/PROGRAM, 3=RUN"
+    },
+    "DST11": {
+      "element": "DST11",
+      "block": "DST",
+      "index": 11,
+      "nickname": "$PLCStatus",
+      "description": ""
+    },
+    "DST12": {
+      "element": "DST12",
+      "block": "DST",
+      "index": 12,
+      "nickname": "$FirmwareRev",
+      "description": ""
+    },
+    "DST13": {
+      "element": "DST13",
+      "block": "DST",
+      "index": 13,
+      "nickname": "$DomoreRev",
+      "description": ""
+    },
+    "DST14": {
+      "element": "DST14",
+      "block": "DST",
+      "index": 14,
+      "nickname": "$HardwareRev",
+      "description": ""
+    },
+    "DST15": {
+      "element": "DST15",
+      "block": "DST",
+      "index": 15,
+      "nickname": "$BooterRev",
+      "description": ""
+    },
+    "DST16": {
+      "element": "DST16",
+      "block": "DST",
+      "index": 16,
+      "nickname": "$FPGARev",
+      "description": ""
+    },
+    "DST17": {
+      "element": "DST17",
+      "block": "DST",
+      "index": 17,
+      "nickname": "$NodeNumber",
+      "description": ""
+    },
+    "DST18": {
+      "element": "DST18",
+      "block": "DST",
+      "index": 18,
+      "nickname": "$IPAddress",
+      "description": "Primary Ethernet IPv4 address (32-bit packed)"
+    },
+    "DST19": {
+      "element": "DST19",
+      "block": "DST",
+      "index": 19,
+      "nickname": "$NetMask",
+      "description": "Primary Ethernet Subnet Mask (32-bit packed)"
+    },
+    "DST20": {
+      "element": "DST20",
+      "block": "DST",
+      "index": 20,
+      "nickname": "$Gateway",
+      "description": "Primary Ethernet Gateway IP (32-bit packed)"
+    },
+    "DST21": {
+      "element": "DST21",
+      "block": "DST",
+      "index": 21,
+      "nickname": "$UTC",
+      "description": ""
+    },
+    "DST22": {
+      "element": "DST22",
+      "block": "DST",
+      "index": 22,
+      "nickname": "$LocalTime",
+      "description": ""
+    },
+    "DST23": {
+      "element": "DST23",
+      "block": "DST",
+      "index": 23,
+      "nickname": "$WatchdogTimeVal",
+      "description": ""
+    },
+    "DST24": {
+      "element": "DST24",
+      "block": "DST",
+      "index": 24,
+      "nickname": "$DefaultBlockVer",
+      "description": ""
+    },
+    "DST25": {
+      "element": "DST25",
+      "block": "DST",
+      "index": 25,
+      "nickname": "$DefaultHeapVer",
+      "description": ""
+    },
+    "DST26": {
+      "element": "DST26",
+      "block": "DST",
+      "index": 26,
+      "nickname": "$IOVerifyTimeout",
+      "description": ""
+    },
+    "DST27": {
+      "element": "DST27",
+      "block": "DST",
+      "index": 27,
+      "nickname": "$IOVerifyLastTO",
+      "description": ""
+    },
+    "DST28": {
+      "element": "DST28",
+      "block": "DST",
+      "index": 28,
+      "nickname": "$IOMasterErrors",
+      "description": ""
+    },
+    "DST29": {
+      "element": "DST29",
+      "block": "DST",
+      "index": 29,
+      "nickname": "$PLCType",
+      "description": ""
+    },
+    "DST30": {
+      "element": "DST30",
+      "block": "DST",
+      "index": 30,
+      "nickname": "$LastError1",
+      "description": ""
+    },
+    "DST31": {
+      "element": "DST31",
+      "block": "DST",
+      "index": 31,
+      "nickname": "$LastErrorAddr1",
+      "description": ""
+    },
+    "DST32": {
+      "element": "DST32",
+      "block": "DST",
+      "index": 32,
+      "nickname": "$LastError2",
+      "description": ""
+    },
+    "DST33": {
+      "element": "DST33",
+      "block": "DST",
+      "index": 33,
+      "nickname": "$LastErrorAddr2",
+      "description": ""
+    },
+    "DST34": {
+      "element": "DST34",
+      "block": "DST",
+      "index": 34,
+      "nickname": "$LastError3",
+      "description": ""
+    },
+    "DST35": {
+      "element": "DST35",
+      "block": "DST",
+      "index": 35,
+      "nickname": "$LastErrorAddr3",
+      "description": ""
+    },
+    "DST36": {
+      "element": "DST36",
+      "block": "DST",
+      "index": 36,
+      "nickname": "$LastError4",
+      "description": ""
+    },
+    "DST37": {
+      "element": "DST37",
+      "block": "DST",
+      "index": 37,
+      "nickname": "$LastErrorAddr4",
+      "description": ""
+    },
+    "DST38": {
+      "element": "DST38",
+      "block": "DST",
+      "index": 38,
+      "nickname": "$LastProtoError",
+      "description": ""
+    },
+    "DST39": {
+      "element": "DST39",
+      "block": "DST",
+      "index": 39,
+      "nickname": "$InhibitErrors",
+      "description": ""
+    },
+    "DST40": {
+      "element": "DST40",
+      "block": "DST",
+      "index": 40,
+      "nickname": "$EthDroppedPkts",
+      "description": ""
+    },
+    "DST41": {
+      "element": "DST41",
+      "block": "DST",
+      "index": 41,
+      "nickname": "$EthStoppedIntr",
+      "description": ""
+    },
+    "DST42": {
+      "element": "DST42",
+      "block": "DST",
+      "index": 42,
+      "nickname": "$EthSendErrors",
+      "description": ""
+    },
+    "DST43": {
+      "element": "DST43",
+      "block": "DST",
+      "index": 43,
+      "nickname": "$EthPktsReceived",
+      "description": ""
+    },
+    "DST44": {
+      "element": "DST44",
+      "block": "DST",
+      "index": 44,
+      "nickname": "$EthPktsSent",
+      "description": ""
+    },
+    "DST45": {
+      "element": "DST45",
+      "block": "DST",
+      "index": 45,
+      "nickname": "$TuneDeadBand",
+      "description": ""
+    },
+    "DST46": {
+      "element": "DST46",
+      "block": "DST",
+      "index": 46,
+      "nickname": "$TuneSampleTime",
+      "description": ""
+    },
+    "DST47": {
+      "element": "DST47",
+      "block": "DST",
+      "index": 47,
+      "nickname": "$TuneMinPVChange",
+      "description": ""
+    },
+    "DST48": {
+      "element": "DST48",
+      "block": "DST",
+      "index": 48,
+      "nickname": "$TuneOutputBump",
+      "description": ""
+    },
+    "DST49": {
+      "element": "DST49",
+      "block": "DST",
+      "index": 49,
+      "nickname": "$EthMissedFrames",
+      "description": ""
+    },
+    "DST50": {
+      "element": "DST50",
+      "block": "DST",
+      "index": 50,
+      "nickname": "$InstalledPOM",
+      "description": ""
+    },
+    "DST51": {
+      "element": "DST51",
+      "block": "DST",
+      "index": 51,
+      "nickname": "$FatalTermCode",
+      "description": ""
+    },
+    "DST52": {
+      "element": "DST52",
+      "block": "DST",
+      "index": 52,
+      "nickname": "$ActiveSessions",
+      "description": ""
+    },
+    "DST53": {
+      "element": "DST53",
+      "block": "DST",
+      "index": 53,
+      "nickname": "$PLCSubType",
+      "description": ""
+    },
+    "DST54": {
+      "element": "DST54",
+      "block": "DST",
+      "index": 54,
+      "nickname": "$POMIpSetupSrc",
+      "description": ""
+    },
+    "DST55": {
+      "element": "DST55",
+      "block": "DST",
+      "index": 55,
+      "nickname": "$POMIpAddress",
+      "description": ""
+    },
+    "DST56": {
+      "element": "DST56",
+      "block": "DST",
+      "index": 56,
+      "nickname": "$POMIpNetmask",
+      "description": ""
+    },
+    "DST57": {
+      "element": "DST57",
+      "block": "DST",
+      "index": 57,
+      "nickname": "$POMIpGateway",
+      "description": ""
+    },
+    "DST58": {
+      "element": "DST58",
+      "block": "DST",
+      "index": 58,
+      "nickname": "$ProgramChecksum",
+      "description": ""
+    },
+    "DST59": {
+      "element": "DST59",
+      "block": "DST",
+      "index": 59,
+      "nickname": "$DNSAddress",
+      "description": ""
+    },
+    "DST60": {
+      "element": "DST60",
+      "block": "DST",
+      "index": 60,
+      "nickname": "$Keyswitch",
+      "description": ""
+    },
+    "DST61": {
+      "element": "DST61",
+      "block": "DST",
+      "index": 61,
+      "nickname": "$SysMsgLevel",
+      "description": "System message log level: 0=off, 1=ERR, 2=ERR+MSG (DST61)"
+    },
+    "DST62": {
+      "element": "DST62",
+      "block": "DST",
+      "index": 62,
+      "nickname": "$Eth2IpAddress",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST63": {
+      "element": "DST63",
+      "block": "DST",
+      "index": 63,
+      "nickname": "$Eth2Netmask",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST64": {
+      "element": "DST64",
+      "block": "DST",
+      "index": 64,
+      "nickname": "$Eth2Gateway",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST65": {
+      "element": "DST65",
+      "block": "DST",
+      "index": 65,
+      "nickname": "$Eth2DroppedPkts",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST66": {
+      "element": "DST66",
+      "block": "DST",
+      "index": 66,
+      "nickname": "$Eth2PktsReceivd",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST67": {
+      "element": "DST67",
+      "block": "DST",
+      "index": 67,
+      "nickname": "$Eth2PktsSent",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST68": {
+      "element": "DST68",
+      "block": "DST",
+      "index": 68,
+      "nickname": "$TLSTimeslice",
+      "description": ""
+    },
+    "DST69": {
+      "element": "DST69",
+      "block": "DST",
+      "index": 69,
+      "nickname": "$EIPAdaptrStatus",
+      "description": "EtherNet/IP Adapter connection status word (DST69)"
+    },
+    "DST70": {
+      "element": "DST70",
+      "block": "DST",
+      "index": 70,
+      "nickname": "$Eth2MACAddress",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "DST71": {
+      "element": "DST71",
+      "block": "DST",
+      "index": 71,
+      "nickname": "$POMMACAddress",
+      "description": "POM module MAC address (DST71)"
+    },
+    "DST72": {
+      "element": "DST72",
+      "block": "DST",
+      "index": 72,
+      "nickname": "$EthPacketsFree",
+      "description": "Free Ethernet packet buffer count (DST72)"
+    },
+    "DST73": {
+      "element": "DST73",
+      "block": "DST",
+      "index": 73,
+      "nickname": "$EthSecrtyPolicy",
+      "description": "2.10.2+ Encrypted Ethernet security policy bitmask (DST73)"
+    },
+    "DST80": {
+      "element": "DST80",
+      "block": "DST",
+      "index": 80,
+      "nickname": "$POMProtoInfo0",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST81": {
+      "element": "DST81",
+      "block": "DST",
+      "index": 81,
+      "nickname": "$POMProtoInfo1",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST82": {
+      "element": "DST82",
+      "block": "DST",
+      "index": 82,
+      "nickname": "$POMProtoInfo2",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST83": {
+      "element": "DST83",
+      "block": "DST",
+      "index": 83,
+      "nickname": "$POMProtoInfo3",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST84": {
+      "element": "DST84",
+      "block": "DST",
+      "index": 84,
+      "nickname": "$POMProtoInfo4",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST85": {
+      "element": "DST85",
+      "block": "DST",
+      "index": 85,
+      "nickname": "$POMProtoInfo5",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST86": {
+      "element": "DST86",
+      "block": "DST",
+      "index": 86,
+      "nickname": "$POMProtoInfo6",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST87": {
+      "element": "DST87",
+      "block": "DST",
+      "index": 87,
+      "nickname": "$POMProtoInfo7",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST88": {
+      "element": "DST88",
+      "block": "DST",
+      "index": 88,
+      "nickname": "$POMProtoInfo8",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST89": {
+      "element": "DST89",
+      "block": "DST",
+      "index": 89,
+      "nickname": "$POMProtoInfo9",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "DST384": {
+      "element": "DST384",
+      "block": "DST",
+      "index": 384,
+      "nickname": "$TimeZone",
+      "description": ""
+    },
+    "DST385": {
+      "element": "DST385",
+      "block": "DST",
+      "index": 385,
+      "nickname": "$WatchdogReboots",
+      "description": ""
+    },
+    "DST386": {
+      "element": "DST386",
+      "block": "DST",
+      "index": 386,
+      "nickname": "$FailedLoginCnt",
+      "description": ""
+    },
+    "DST387": {
+      "element": "DST387",
+      "block": "DST",
+      "index": 387,
+      "nickname": "$ProductID",
+      "description": ""
+    },
+    "DST388": {
+      "element": "DST388",
+      "block": "DST",
+      "index": 388,
+      "nickname": "$ProductVersion",
+      "description": ""
+    },
+    "DST389": {
+      "element": "DST389",
+      "block": "DST",
+      "index": 389,
+      "nickname": "$ImageBackup",
+      "description": ""
+    },
+    "DST390": {
+      "element": "DST390",
+      "block": "DST",
+      "index": 390,
+      "nickname": "$ImageRestore",
+      "description": ""
+    },
+    "DST391": {
+      "element": "DST391",
+      "block": "DST",
+      "index": 391,
+      "nickname": "$ImagePassword1",
+      "description": ""
+    },
+    "DST392": {
+      "element": "DST392",
+      "block": "DST",
+      "index": 392,
+      "nickname": "$ImagePassword2",
+      "description": ""
+    },
+    "DST410": {
+      "element": "DST410",
+      "block": "DST",
+      "index": 410,
+      "nickname": "$ModeChngFailed",
+      "description": ""
+    },
+    "DST411": {
+      "element": "DST411",
+      "block": "DST",
+      "index": 411,
+      "nickname": "$DebugTrapAddr",
+      "description": ""
+    },
+    "DST412": {
+      "element": "DST412",
+      "block": "DST",
+      "index": 412,
+      "nickname": "$AssertCode",
+      "description": "Firmware assertion diagnostic code (DST412)"
+    },
+    "DST413": {
+      "element": "DST413",
+      "block": "DST",
+      "index": 413,
+      "nickname": "$ForceMinScan",
+      "description": "Forced minimum scan time in microseconds (DST413)"
+    },
+    "DST414": {
+      "element": "DST414",
+      "block": "DST",
+      "index": 414,
+      "nickname": "$CryptoAuthErr",
+      "description": "2.11 Encrypted Ethernet authentication error counter (DST414)"
+    },
+    "DST415": {
+      "element": "DST415",
+      "block": "DST",
+      "index": 415,
+      "nickname": "$CryptoTokenErr",
+      "description": "2.11 Encrypted Ethernet token error counter (DST415)"
+    },
+    "DST509": {
+      "element": "DST509",
+      "block": "DST",
+      "index": 509,
+      "nickname": "$ProbeAddr",
+      "description": ""
+    },
+    "DST510": {
+      "element": "DST510",
+      "block": "DST",
+      "index": 510,
+      "nickname": "$NScan",
+      "description": ""
+    },
+    "ST0": {
+      "element": "ST0",
+      "block": "ST",
+      "index": 0,
+      "nickname": "$FirstScan",
+      "description": ""
+    },
+    "ST1": {
+      "element": "ST1",
+      "block": "ST",
+      "index": 1,
+      "nickname": "$On",
+      "description": ""
+    },
+    "ST2": {
+      "element": "ST2",
+      "block": "ST",
+      "index": 2,
+      "nickname": "$Off",
+      "description": ""
+    },
+    "ST3": {
+      "element": "ST3",
+      "block": "ST",
+      "index": 3,
+      "nickname": "$1Minute",
+      "description": ""
+    },
+    "ST4": {
+      "element": "ST4",
+      "block": "ST",
+      "index": 4,
+      "nickname": "$1Second",
+      "description": ""
+    },
+    "ST5": {
+      "element": "ST5",
+      "block": "ST",
+      "index": 5,
+      "nickname": "$100ms",
+      "description": ""
+    },
+    "ST6": {
+      "element": "ST6",
+      "block": "ST",
+      "index": 6,
+      "nickname": "$50ms",
+      "description": ""
+    },
+    "ST7": {
+      "element": "ST7",
+      "block": "ST",
+      "index": 7,
+      "nickname": "$ScanToggle",
+      "description": ""
+    },
+    "ST8": {
+      "element": "ST8",
+      "block": "ST",
+      "index": 8,
+      "nickname": "$LastScan",
+      "description": ""
+    },
+    "ST9": {
+      "element": "ST9",
+      "block": "ST",
+      "index": 9,
+      "nickname": "$ForcesActive",
+      "description": ""
+    },
+    "ST10": {
+      "element": "ST10",
+      "block": "ST",
+      "index": 10,
+      "nickname": "$HasErrors",
+      "description": ""
+    },
+    "ST11": {
+      "element": "ST11",
+      "block": "ST",
+      "index": 11,
+      "nickname": "$HasWarnings",
+      "description": ""
+    },
+    "ST12": {
+      "element": "ST12",
+      "block": "ST",
+      "index": 12,
+      "nickname": "$HasInfo",
+      "description": ""
+    },
+    "ST13": {
+      "element": "ST13",
+      "block": "ST",
+      "index": 13,
+      "nickname": "$WatchdogReboot",
+      "description": ""
+    },
+    "ST14": {
+      "element": "ST14",
+      "block": "ST",
+      "index": 14,
+      "nickname": "$ModuleFailed",
+      "description": ""
+    },
+    "ST15": {
+      "element": "ST15",
+      "block": "ST",
+      "index": 15,
+      "nickname": "$PgmModeRestart",
+      "description": ""
+    },
+    "ST16": {
+      "element": "ST16",
+      "block": "ST",
+      "index": 16,
+      "nickname": "$TermRunMode",
+      "description": ""
+    },
+    "ST17": {
+      "element": "ST17",
+      "block": "ST",
+      "index": 17,
+      "nickname": "$SerFifoOverflow",
+      "description": ""
+    },
+    "ST18": {
+      "element": "ST18",
+      "block": "ST",
+      "index": 18,
+      "nickname": "$RetErrOnBadReq",
+      "description": ""
+    },
+    "ST19": {
+      "element": "ST19",
+      "block": "ST",
+      "index": 19,
+      "nickname": "$IsSimulator",
+      "description": ""
+    },
+    "ST20": {
+      "element": "ST20",
+      "block": "ST",
+      "index": 20,
+      "nickname": "$StartPgmUpdate",
+      "description": ""
+    },
+    "ST21": {
+      "element": "ST21",
+      "block": "ST",
+      "index": 21,
+      "nickname": "$InhPgmUpdate",
+      "description": ""
+    },
+    "ST22": {
+      "element": "ST22",
+      "block": "ST",
+      "index": 22,
+      "nickname": "$EndPgmUpdate",
+      "description": ""
+    },
+    "ST23": {
+      "element": "ST23",
+      "block": "ST",
+      "index": 23,
+      "nickname": "$TimeSynced",
+      "description": ""
+    },
+    "ST24": {
+      "element": "ST24",
+      "block": "ST",
+      "index": 24,
+      "nickname": "$HwWatchdogMode",
+      "description": ""
+    },
+    "ST25": {
+      "element": "ST25",
+      "block": "ST",
+      "index": 25,
+      "nickname": "$DisableHwWdog",
+      "description": ""
+    },
+    "ST32": {
+      "element": "ST32",
+      "block": "ST",
+      "index": 32,
+      "nickname": "$DisableMemtest",
+      "description": ""
+    },
+    "ST33": {
+      "element": "ST33",
+      "block": "ST",
+      "index": 33,
+      "nickname": "$EnableDebug",
+      "description": ""
+    },
+    "ST34": {
+      "element": "ST34",
+      "block": "ST",
+      "index": 34,
+      "nickname": "$EnablePowerFlow",
+      "description": ""
+    },
+    "ST35": {
+      "element": "ST35",
+      "block": "ST",
+      "index": 35,
+      "nickname": "$EnableNScan",
+      "description": ""
+    },
+    "ST36": {
+      "element": "ST36",
+      "block": "ST",
+      "index": 36,
+      "nickname": "$EnableMsgDump",
+      "description": "Enable protocol diagnostic dump to DMLogger (ST36)"
+    },
+    "ST37": {
+      "element": "ST37",
+      "block": "ST",
+      "index": 37,
+      "nickname": "$DisableSwWdog",
+      "description": ""
+    },
+    "ST38": {
+      "element": "ST38",
+      "block": "ST",
+      "index": 38,
+      "nickname": "$DumpToSecAdaptr",
+      "description": "Route DMLogger dump to secondary ECOMEX adapter (ST38)"
+    },
+    "ST128": {
+      "element": "ST128",
+      "block": "ST",
+      "index": 128,
+      "nickname": "$WatchdogTimeout",
+      "description": ""
+    },
+    "ST129": {
+      "element": "ST129",
+      "block": "ST",
+      "index": 129,
+      "nickname": "$IndexError",
+      "description": ""
+    },
+    "ST130": {
+      "element": "ST130",
+      "block": "ST",
+      "index": 130,
+      "nickname": "$MemoryError",
+      "description": ""
+    },
+    "ST131": {
+      "element": "ST131",
+      "block": "ST",
+      "index": 131,
+      "nickname": "$InvalidInstr",
+      "description": ""
+    },
+    "ST132": {
+      "element": "ST132",
+      "block": "ST",
+      "index": 132,
+      "nickname": "$OutOfRange",
+      "description": ""
+    },
+    "ST133": {
+      "element": "ST133",
+      "block": "ST",
+      "index": 133,
+      "nickname": "$Overflow",
+      "description": ""
+    },
+    "ST134": {
+      "element": "ST134",
+      "block": "ST",
+      "index": 134,
+      "nickname": "$InstIOChanged",
+      "description": ""
+    },
+    "ST135": {
+      "element": "ST135",
+      "block": "ST",
+      "index": 135,
+      "nickname": "$IOConfigError",
+      "description": ""
+    },
+    "ST136": {
+      "element": "ST136",
+      "block": "ST",
+      "index": 136,
+      "nickname": "$IOMapError",
+      "description": ""
+    },
+    "ST137": {
+      "element": "ST137",
+      "block": "ST",
+      "index": 137,
+      "nickname": "$LoopTuning",
+      "description": ""
+    },
+    "ST138": {
+      "element": "ST138",
+      "block": "ST",
+      "index": 138,
+      "nickname": "$MathStackOvrflw",
+      "description": ""
+    },
+    "ST139": {
+      "element": "ST139",
+      "block": "ST",
+      "index": 139,
+      "nickname": "$FileSystemError",
+      "description": ""
+    },
+    "ST140": {
+      "element": "ST140",
+      "block": "ST",
+      "index": 140,
+      "nickname": "$BufferOverflow",
+      "description": ""
+    },
+    "ST141": {
+      "element": "ST141",
+      "block": "ST",
+      "index": 141,
+      "nickname": "$DivideByZero",
+      "description": ""
+    },
+    "ST142": {
+      "element": "ST142",
+      "block": "ST",
+      "index": 142,
+      "nickname": "$DriverLoadError",
+      "description": ""
+    },
+    "ST143": {
+      "element": "ST143",
+      "block": "ST",
+      "index": 143,
+      "nickname": "$DriverError",
+      "description": ""
+    },
+    "ST144": {
+      "element": "ST144",
+      "block": "ST",
+      "index": 144,
+      "nickname": "$SystemStopped",
+      "description": ""
+    },
+    "ST145": {
+      "element": "ST145",
+      "block": "ST",
+      "index": 145,
+      "nickname": "$QueuesFlushed",
+      "description": ""
+    },
+    "ST146": {
+      "element": "ST146",
+      "block": "ST",
+      "index": 146,
+      "nickname": "$CommStackOverrn",
+      "description": ""
+    },
+    "ST147": {
+      "element": "ST147",
+      "block": "ST",
+      "index": 147,
+      "nickname": "$InstrTerminated",
+      "description": ""
+    },
+    "ST148": {
+      "element": "ST148",
+      "block": "ST",
+      "index": 148,
+      "nickname": "$CriticalIOError",
+      "description": ""
+    },
+    "ST149": {
+      "element": "ST149",
+      "block": "ST",
+      "index": 149,
+      "nickname": "$BatteryLow",
+      "description": ""
+    },
+    "ST150": {
+      "element": "ST150",
+      "block": "ST",
+      "index": 150,
+      "nickname": "$LoginLockedOut",
+      "description": ""
+    },
+    "ST151": {
+      "element": "ST151",
+      "block": "ST",
+      "index": 151,
+      "nickname": "$IndexRealigned",
+      "description": ""
+    },
+    "ST152": {
+      "element": "ST152",
+      "block": "ST",
+      "index": 152,
+      "nickname": "$IOError",
+      "description": ""
+    },
+    "ST153": {
+      "element": "ST153",
+      "block": "ST",
+      "index": 153,
+      "nickname": "$EthMasterError",
+      "description": ""
+    },
+    "ST154": {
+      "element": "ST154",
+      "block": "ST",
+      "index": 154,
+      "nickname": "$EthSlaveOffline",
+      "description": ""
+    },
+    "ST155": {
+      "element": "ST155",
+      "block": "ST",
+      "index": 155,
+      "nickname": "$IsrOverload",
+      "description": ""
+    },
+    "ST156": {
+      "element": "ST156",
+      "block": "ST",
+      "index": 156,
+      "nickname": "$QueueFull",
+      "description": "Internal message queue full flag (ST156)"
+    },
+    "ST192": {
+      "element": "ST192",
+      "block": "ST",
+      "index": 192,
+      "nickname": "$PgmSwitchActive",
+      "description": ""
+    },
+    "ST193": {
+      "element": "ST193",
+      "block": "ST",
+      "index": 193,
+      "nickname": "$CurPgmBuffer",
+      "description": ""
+    },
+    "ST194": {
+      "element": "ST194",
+      "block": "ST",
+      "index": 194,
+      "nickname": "$SysConfigUpdate",
+      "description": ""
+    },
+    "ST200": {
+      "element": "ST200",
+      "block": "ST",
+      "index": 200,
+      "nickname": "$PgmROMUpdate",
+      "description": ""
+    },
+    "ST201": {
+      "element": "ST201",
+      "block": "ST",
+      "index": 201,
+      "nickname": "$SysCfgROMUpdate",
+      "description": ""
+    },
+    "ST202": {
+      "element": "ST202",
+      "block": "ST",
+      "index": 202,
+      "nickname": "$DocROMUpdate",
+      "description": ""
+    },
+    "ST203": {
+      "element": "ST203",
+      "block": "ST",
+      "index": 203,
+      "nickname": "$SysSetROMUpdate",
+      "description": ""
+    },
+    "ST204": {
+      "element": "ST204",
+      "block": "ST",
+      "index": 204,
+      "nickname": "$UserROMUpdate",
+      "description": ""
+    },
+    "ST768": {
+      "element": "ST768",
+      "block": "ST",
+      "index": 768,
+      "nickname": "$SummerTime",
+      "description": ""
+    },
+    "SDT0": {
+      "element": "SDT0",
+      "block": "SDT",
+      "index": 0,
+      "nickname": "$Now",
+      "description": ""
+    },
+    "SDT1": {
+      "element": "SDT1",
+      "block": "SDT",
+      "index": 1,
+      "nickname": "$SysShutdown",
+      "description": ""
+    },
+    "SDT2": {
+      "element": "SDT2",
+      "block": "SDT",
+      "index": 2,
+      "nickname": "$SysStartup",
+      "description": ""
+    }
+  },
+  "by_nickname": {
+    "$ScanCounter": {
+      "element": "DST0",
+      "block": "DST",
+      "index": 0,
+      "nickname": "$ScanCounter",
+      "description": "Total scans since last STOP->RUN transition"
+    },
+    "$ScanTime": {
+      "element": "DST1",
+      "block": "DST",
+      "index": 1,
+      "nickname": "$ScanTime",
+      "description": "Filtered average scan time in microseconds"
+    },
+    "$MinScanTime": {
+      "element": "DST2",
+      "block": "DST",
+      "index": 2,
+      "nickname": "$MinScanTime",
+      "description": "Shortest scan time in microseconds"
+    },
+    "$MaxScanTime": {
+      "element": "DST3",
+      "block": "DST",
+      "index": 3,
+      "nickname": "$MaxScanTime",
+      "description": "Longest scan time in microseconds"
+    },
+    "$ElapsedTicks": {
+      "element": "DST4",
+      "block": "DST",
+      "index": 4,
+      "nickname": "$ElapsedTicks",
+      "description": "Last scan elapsed time in microseconds"
+    },
+    "$Errors": {
+      "element": "DST5",
+      "block": "DST",
+      "index": 5,
+      "nickname": "$Errors",
+      "description": ""
+    },
+    "$Warnings": {
+      "element": "DST6",
+      "block": "DST",
+      "index": 6,
+      "nickname": "$Warnings",
+      "description": ""
+    },
+    "$Info": {
+      "element": "DST7",
+      "block": "DST",
+      "index": 7,
+      "nickname": "$Info",
+      "description": ""
+    },
+    "$InvalidInstAddr": {
+      "element": "DST8",
+      "block": "DST",
+      "index": 8,
+      "nickname": "$InvalidInstAddr",
+      "description": ""
+    },
+    "$PgmErrorAddr": {
+      "element": "DST9",
+      "block": "DST",
+      "index": 9,
+      "nickname": "$PgmErrorAddr",
+      "description": ""
+    },
+    "$PLCMode": {
+      "element": "DST10",
+      "block": "DST",
+      "index": 10,
+      "nickname": "$PLCMode",
+      "description": "Current PLC mode: 2=STOP/PROGRAM, 3=RUN"
+    },
+    "$PLCStatus": {
+      "element": "DST11",
+      "block": "DST",
+      "index": 11,
+      "nickname": "$PLCStatus",
+      "description": ""
+    },
+    "$FirmwareRev": {
+      "element": "DST12",
+      "block": "DST",
+      "index": 12,
+      "nickname": "$FirmwareRev",
+      "description": ""
+    },
+    "$DomoreRev": {
+      "element": "DST13",
+      "block": "DST",
+      "index": 13,
+      "nickname": "$DomoreRev",
+      "description": ""
+    },
+    "$HardwareRev": {
+      "element": "DST14",
+      "block": "DST",
+      "index": 14,
+      "nickname": "$HardwareRev",
+      "description": ""
+    },
+    "$BooterRev": {
+      "element": "DST15",
+      "block": "DST",
+      "index": 15,
+      "nickname": "$BooterRev",
+      "description": ""
+    },
+    "$FPGARev": {
+      "element": "DST16",
+      "block": "DST",
+      "index": 16,
+      "nickname": "$FPGARev",
+      "description": ""
+    },
+    "$NodeNumber": {
+      "element": "DST17",
+      "block": "DST",
+      "index": 17,
+      "nickname": "$NodeNumber",
+      "description": ""
+    },
+    "$IPAddress": {
+      "element": "DST18",
+      "block": "DST",
+      "index": 18,
+      "nickname": "$IPAddress",
+      "description": "Primary Ethernet IPv4 address (32-bit packed)"
+    },
+    "$NetMask": {
+      "element": "DST19",
+      "block": "DST",
+      "index": 19,
+      "nickname": "$NetMask",
+      "description": "Primary Ethernet Subnet Mask (32-bit packed)"
+    },
+    "$Gateway": {
+      "element": "DST20",
+      "block": "DST",
+      "index": 20,
+      "nickname": "$Gateway",
+      "description": "Primary Ethernet Gateway IP (32-bit packed)"
+    },
+    "$UTC": {
+      "element": "DST21",
+      "block": "DST",
+      "index": 21,
+      "nickname": "$UTC",
+      "description": ""
+    },
+    "$LocalTime": {
+      "element": "DST22",
+      "block": "DST",
+      "index": 22,
+      "nickname": "$LocalTime",
+      "description": ""
+    },
+    "$WatchdogTimeVal": {
+      "element": "DST23",
+      "block": "DST",
+      "index": 23,
+      "nickname": "$WatchdogTimeVal",
+      "description": ""
+    },
+    "$DefaultBlockVer": {
+      "element": "DST24",
+      "block": "DST",
+      "index": 24,
+      "nickname": "$DefaultBlockVer",
+      "description": ""
+    },
+    "$DefaultHeapVer": {
+      "element": "DST25",
+      "block": "DST",
+      "index": 25,
+      "nickname": "$DefaultHeapVer",
+      "description": ""
+    },
+    "$IOVerifyTimeout": {
+      "element": "DST26",
+      "block": "DST",
+      "index": 26,
+      "nickname": "$IOVerifyTimeout",
+      "description": ""
+    },
+    "$IOVerifyLastTO": {
+      "element": "DST27",
+      "block": "DST",
+      "index": 27,
+      "nickname": "$IOVerifyLastTO",
+      "description": ""
+    },
+    "$IOMasterErrors": {
+      "element": "DST28",
+      "block": "DST",
+      "index": 28,
+      "nickname": "$IOMasterErrors",
+      "description": ""
+    },
+    "$PLCType": {
+      "element": "DST29",
+      "block": "DST",
+      "index": 29,
+      "nickname": "$PLCType",
+      "description": ""
+    },
+    "$LastError1": {
+      "element": "DST30",
+      "block": "DST",
+      "index": 30,
+      "nickname": "$LastError1",
+      "description": ""
+    },
+    "$LastErrorAddr1": {
+      "element": "DST31",
+      "block": "DST",
+      "index": 31,
+      "nickname": "$LastErrorAddr1",
+      "description": ""
+    },
+    "$LastError2": {
+      "element": "DST32",
+      "block": "DST",
+      "index": 32,
+      "nickname": "$LastError2",
+      "description": ""
+    },
+    "$LastErrorAddr2": {
+      "element": "DST33",
+      "block": "DST",
+      "index": 33,
+      "nickname": "$LastErrorAddr2",
+      "description": ""
+    },
+    "$LastError3": {
+      "element": "DST34",
+      "block": "DST",
+      "index": 34,
+      "nickname": "$LastError3",
+      "description": ""
+    },
+    "$LastErrorAddr3": {
+      "element": "DST35",
+      "block": "DST",
+      "index": 35,
+      "nickname": "$LastErrorAddr3",
+      "description": ""
+    },
+    "$LastError4": {
+      "element": "DST36",
+      "block": "DST",
+      "index": 36,
+      "nickname": "$LastError4",
+      "description": ""
+    },
+    "$LastErrorAddr4": {
+      "element": "DST37",
+      "block": "DST",
+      "index": 37,
+      "nickname": "$LastErrorAddr4",
+      "description": ""
+    },
+    "$LastProtoError": {
+      "element": "DST38",
+      "block": "DST",
+      "index": 38,
+      "nickname": "$LastProtoError",
+      "description": ""
+    },
+    "$InhibitErrors": {
+      "element": "DST39",
+      "block": "DST",
+      "index": 39,
+      "nickname": "$InhibitErrors",
+      "description": ""
+    },
+    "$EthDroppedPkts": {
+      "element": "DST40",
+      "block": "DST",
+      "index": 40,
+      "nickname": "$EthDroppedPkts",
+      "description": ""
+    },
+    "$EthStoppedIntr": {
+      "element": "DST41",
+      "block": "DST",
+      "index": 41,
+      "nickname": "$EthStoppedIntr",
+      "description": ""
+    },
+    "$EthSendErrors": {
+      "element": "DST42",
+      "block": "DST",
+      "index": 42,
+      "nickname": "$EthSendErrors",
+      "description": ""
+    },
+    "$EthPktsReceived": {
+      "element": "DST43",
+      "block": "DST",
+      "index": 43,
+      "nickname": "$EthPktsReceived",
+      "description": ""
+    },
+    "$EthPktsSent": {
+      "element": "DST44",
+      "block": "DST",
+      "index": 44,
+      "nickname": "$EthPktsSent",
+      "description": ""
+    },
+    "$TuneDeadBand": {
+      "element": "DST45",
+      "block": "DST",
+      "index": 45,
+      "nickname": "$TuneDeadBand",
+      "description": ""
+    },
+    "$TuneSampleTime": {
+      "element": "DST46",
+      "block": "DST",
+      "index": 46,
+      "nickname": "$TuneSampleTime",
+      "description": ""
+    },
+    "$TuneMinPVChange": {
+      "element": "DST47",
+      "block": "DST",
+      "index": 47,
+      "nickname": "$TuneMinPVChange",
+      "description": ""
+    },
+    "$TuneOutputBump": {
+      "element": "DST48",
+      "block": "DST",
+      "index": 48,
+      "nickname": "$TuneOutputBump",
+      "description": ""
+    },
+    "$EthMissedFrames": {
+      "element": "DST49",
+      "block": "DST",
+      "index": 49,
+      "nickname": "$EthMissedFrames",
+      "description": ""
+    },
+    "$InstalledPOM": {
+      "element": "DST50",
+      "block": "DST",
+      "index": 50,
+      "nickname": "$InstalledPOM",
+      "description": ""
+    },
+    "$FatalTermCode": {
+      "element": "DST51",
+      "block": "DST",
+      "index": 51,
+      "nickname": "$FatalTermCode",
+      "description": ""
+    },
+    "$ActiveSessions": {
+      "element": "DST52",
+      "block": "DST",
+      "index": 52,
+      "nickname": "$ActiveSessions",
+      "description": ""
+    },
+    "$PLCSubType": {
+      "element": "DST53",
+      "block": "DST",
+      "index": 53,
+      "nickname": "$PLCSubType",
+      "description": ""
+    },
+    "$POMIpSetupSrc": {
+      "element": "DST54",
+      "block": "DST",
+      "index": 54,
+      "nickname": "$POMIpSetupSrc",
+      "description": ""
+    },
+    "$POMIpAddress": {
+      "element": "DST55",
+      "block": "DST",
+      "index": 55,
+      "nickname": "$POMIpAddress",
+      "description": ""
+    },
+    "$POMIpNetmask": {
+      "element": "DST56",
+      "block": "DST",
+      "index": 56,
+      "nickname": "$POMIpNetmask",
+      "description": ""
+    },
+    "$POMIpGateway": {
+      "element": "DST57",
+      "block": "DST",
+      "index": 57,
+      "nickname": "$POMIpGateway",
+      "description": ""
+    },
+    "$ProgramChecksum": {
+      "element": "DST58",
+      "block": "DST",
+      "index": 58,
+      "nickname": "$ProgramChecksum",
+      "description": ""
+    },
+    "$DNSAddress": {
+      "element": "DST59",
+      "block": "DST",
+      "index": 59,
+      "nickname": "$DNSAddress",
+      "description": ""
+    },
+    "$Keyswitch": {
+      "element": "DST60",
+      "block": "DST",
+      "index": 60,
+      "nickname": "$Keyswitch",
+      "description": ""
+    },
+    "$SysMsgLevel": {
+      "element": "DST61",
+      "block": "DST",
+      "index": 61,
+      "nickname": "$SysMsgLevel",
+      "description": "System message log level: 0=off, 1=ERR, 2=ERR+MSG (DST61)"
+    },
+    "$Eth2IpAddress": {
+      "element": "DST62",
+      "block": "DST",
+      "index": 62,
+      "nickname": "$Eth2IpAddress",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$Eth2Netmask": {
+      "element": "DST63",
+      "block": "DST",
+      "index": 63,
+      "nickname": "$Eth2Netmask",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$Eth2Gateway": {
+      "element": "DST64",
+      "block": "DST",
+      "index": 64,
+      "nickname": "$Eth2Gateway",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$Eth2DroppedPkts": {
+      "element": "DST65",
+      "block": "DST",
+      "index": 65,
+      "nickname": "$Eth2DroppedPkts",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$Eth2PktsReceivd": {
+      "element": "DST66",
+      "block": "DST",
+      "index": 66,
+      "nickname": "$Eth2PktsReceivd",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$Eth2PktsSent": {
+      "element": "DST67",
+      "block": "DST",
+      "index": 67,
+      "nickname": "$Eth2PktsSent",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$TLSTimeslice": {
+      "element": "DST68",
+      "block": "DST",
+      "index": 68,
+      "nickname": "$TLSTimeslice",
+      "description": ""
+    },
+    "$EIPAdaptrStatus": {
+      "element": "DST69",
+      "block": "DST",
+      "index": 69,
+      "nickname": "$EIPAdaptrStatus",
+      "description": "EtherNet/IP Adapter connection status word (DST69)"
+    },
+    "$Eth2MACAddress": {
+      "element": "DST70",
+      "block": "DST",
+      "index": 70,
+      "nickname": "$Eth2MACAddress",
+      "description": "Secondary Ethernet POM (BX-P-ECOMEX) status/statistics"
+    },
+    "$POMMACAddress": {
+      "element": "DST71",
+      "block": "DST",
+      "index": 71,
+      "nickname": "$POMMACAddress",
+      "description": "POM module MAC address (DST71)"
+    },
+    "$EthPacketsFree": {
+      "element": "DST72",
+      "block": "DST",
+      "index": 72,
+      "nickname": "$EthPacketsFree",
+      "description": "Free Ethernet packet buffer count (DST72)"
+    },
+    "$EthSecrtyPolicy": {
+      "element": "DST73",
+      "block": "DST",
+      "index": 73,
+      "nickname": "$EthSecrtyPolicy",
+      "description": "2.10.2+ Encrypted Ethernet security policy bitmask (DST73)"
+    },
+    "$POMProtoInfo0": {
+      "element": "DST80",
+      "block": "DST",
+      "index": 80,
+      "nickname": "$POMProtoInfo0",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo1": {
+      "element": "DST81",
+      "block": "DST",
+      "index": 81,
+      "nickname": "$POMProtoInfo1",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo2": {
+      "element": "DST82",
+      "block": "DST",
+      "index": 82,
+      "nickname": "$POMProtoInfo2",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo3": {
+      "element": "DST83",
+      "block": "DST",
+      "index": 83,
+      "nickname": "$POMProtoInfo3",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo4": {
+      "element": "DST84",
+      "block": "DST",
+      "index": 84,
+      "nickname": "$POMProtoInfo4",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo5": {
+      "element": "DST85",
+      "block": "DST",
+      "index": 85,
+      "nickname": "$POMProtoInfo5",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo6": {
+      "element": "DST86",
+      "block": "DST",
+      "index": 86,
+      "nickname": "$POMProtoInfo6",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo7": {
+      "element": "DST87",
+      "block": "DST",
+      "index": 87,
+      "nickname": "$POMProtoInfo7",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo8": {
+      "element": "DST88",
+      "block": "DST",
+      "index": 88,
+      "nickname": "$POMProtoInfo8",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$POMProtoInfo9": {
+      "element": "DST89",
+      "block": "DST",
+      "index": 89,
+      "nickname": "$POMProtoInfo9",
+      "description": "2.11 OPC UA / Sparkplug B POM protocol status/control register"
+    },
+    "$TimeZone": {
+      "element": "DST384",
+      "block": "DST",
+      "index": 384,
+      "nickname": "$TimeZone",
+      "description": ""
+    },
+    "$WatchdogReboots": {
+      "element": "DST385",
+      "block": "DST",
+      "index": 385,
+      "nickname": "$WatchdogReboots",
+      "description": ""
+    },
+    "$FailedLoginCnt": {
+      "element": "DST386",
+      "block": "DST",
+      "index": 386,
+      "nickname": "$FailedLoginCnt",
+      "description": ""
+    },
+    "$ProductID": {
+      "element": "DST387",
+      "block": "DST",
+      "index": 387,
+      "nickname": "$ProductID",
+      "description": ""
+    },
+    "$ProductVersion": {
+      "element": "DST388",
+      "block": "DST",
+      "index": 388,
+      "nickname": "$ProductVersion",
+      "description": ""
+    },
+    "$ImageBackup": {
+      "element": "DST389",
+      "block": "DST",
+      "index": 389,
+      "nickname": "$ImageBackup",
+      "description": ""
+    },
+    "$ImageRestore": {
+      "element": "DST390",
+      "block": "DST",
+      "index": 390,
+      "nickname": "$ImageRestore",
+      "description": ""
+    },
+    "$ImagePassword1": {
+      "element": "DST391",
+      "block": "DST",
+      "index": 391,
+      "nickname": "$ImagePassword1",
+      "description": ""
+    },
+    "$ImagePassword2": {
+      "element": "DST392",
+      "block": "DST",
+      "index": 392,
+      "nickname": "$ImagePassword2",
+      "description": ""
+    },
+    "$ModeChngFailed": {
+      "element": "DST410",
+      "block": "DST",
+      "index": 410,
+      "nickname": "$ModeChngFailed",
+      "description": ""
+    },
+    "$DebugTrapAddr": {
+      "element": "DST411",
+      "block": "DST",
+      "index": 411,
+      "nickname": "$DebugTrapAddr",
+      "description": ""
+    },
+    "$AssertCode": {
+      "element": "DST412",
+      "block": "DST",
+      "index": 412,
+      "nickname": "$AssertCode",
+      "description": "Firmware assertion diagnostic code (DST412)"
+    },
+    "$ForceMinScan": {
+      "element": "DST413",
+      "block": "DST",
+      "index": 413,
+      "nickname": "$ForceMinScan",
+      "description": "Forced minimum scan time in microseconds (DST413)"
+    },
+    "$CryptoAuthErr": {
+      "element": "DST414",
+      "block": "DST",
+      "index": 414,
+      "nickname": "$CryptoAuthErr",
+      "description": "2.11 Encrypted Ethernet authentication error counter (DST414)"
+    },
+    "$CryptoTokenErr": {
+      "element": "DST415",
+      "block": "DST",
+      "index": 415,
+      "nickname": "$CryptoTokenErr",
+      "description": "2.11 Encrypted Ethernet token error counter (DST415)"
+    },
+    "$ProbeAddr": {
+      "element": "DST509",
+      "block": "DST",
+      "index": 509,
+      "nickname": "$ProbeAddr",
+      "description": ""
+    },
+    "$NScan": {
+      "element": "DST510",
+      "block": "DST",
+      "index": 510,
+      "nickname": "$NScan",
+      "description": ""
+    },
+    "$FirstScan": {
+      "element": "ST0",
+      "block": "ST",
+      "index": 0,
+      "nickname": "$FirstScan",
+      "description": ""
+    },
+    "$On": {
+      "element": "ST1",
+      "block": "ST",
+      "index": 1,
+      "nickname": "$On",
+      "description": ""
+    },
+    "$Off": {
+      "element": "ST2",
+      "block": "ST",
+      "index": 2,
+      "nickname": "$Off",
+      "description": ""
+    },
+    "$1Minute": {
+      "element": "ST3",
+      "block": "ST",
+      "index": 3,
+      "nickname": "$1Minute",
+      "description": ""
+    },
+    "$1Second": {
+      "element": "ST4",
+      "block": "ST",
+      "index": 4,
+      "nickname": "$1Second",
+      "description": ""
+    },
+    "$100ms": {
+      "element": "ST5",
+      "block": "ST",
+      "index": 5,
+      "nickname": "$100ms",
+      "description": ""
+    },
+    "$50ms": {
+      "element": "ST6",
+      "block": "ST",
+      "index": 6,
+      "nickname": "$50ms",
+      "description": ""
+    },
+    "$ScanToggle": {
+      "element": "ST7",
+      "block": "ST",
+      "index": 7,
+      "nickname": "$ScanToggle",
+      "description": ""
+    },
+    "$LastScan": {
+      "element": "ST8",
+      "block": "ST",
+      "index": 8,
+      "nickname": "$LastScan",
+      "description": ""
+    },
+    "$ForcesActive": {
+      "element": "ST9",
+      "block": "ST",
+      "index": 9,
+      "nickname": "$ForcesActive",
+      "description": ""
+    },
+    "$HasErrors": {
+      "element": "ST10",
+      "block": "ST",
+      "index": 10,
+      "nickname": "$HasErrors",
+      "description": ""
+    },
+    "$HasWarnings": {
+      "element": "ST11",
+      "block": "ST",
+      "index": 11,
+      "nickname": "$HasWarnings",
+      "description": ""
+    },
+    "$HasInfo": {
+      "element": "ST12",
+      "block": "ST",
+      "index": 12,
+      "nickname": "$HasInfo",
+      "description": ""
+    },
+    "$WatchdogReboot": {
+      "element": "ST13",
+      "block": "ST",
+      "index": 13,
+      "nickname": "$WatchdogReboot",
+      "description": ""
+    },
+    "$ModuleFailed": {
+      "element": "ST14",
+      "block": "ST",
+      "index": 14,
+      "nickname": "$ModuleFailed",
+      "description": ""
+    },
+    "$PgmModeRestart": {
+      "element": "ST15",
+      "block": "ST",
+      "index": 15,
+      "nickname": "$PgmModeRestart",
+      "description": ""
+    },
+    "$TermRunMode": {
+      "element": "ST16",
+      "block": "ST",
+      "index": 16,
+      "nickname": "$TermRunMode",
+      "description": ""
+    },
+    "$SerFifoOverflow": {
+      "element": "ST17",
+      "block": "ST",
+      "index": 17,
+      "nickname": "$SerFifoOverflow",
+      "description": ""
+    },
+    "$RetErrOnBadReq": {
+      "element": "ST18",
+      "block": "ST",
+      "index": 18,
+      "nickname": "$RetErrOnBadReq",
+      "description": ""
+    },
+    "$IsSimulator": {
+      "element": "ST19",
+      "block": "ST",
+      "index": 19,
+      "nickname": "$IsSimulator",
+      "description": ""
+    },
+    "$StartPgmUpdate": {
+      "element": "ST20",
+      "block": "ST",
+      "index": 20,
+      "nickname": "$StartPgmUpdate",
+      "description": ""
+    },
+    "$InhPgmUpdate": {
+      "element": "ST21",
+      "block": "ST",
+      "index": 21,
+      "nickname": "$InhPgmUpdate",
+      "description": ""
+    },
+    "$EndPgmUpdate": {
+      "element": "ST22",
+      "block": "ST",
+      "index": 22,
+      "nickname": "$EndPgmUpdate",
+      "description": ""
+    },
+    "$TimeSynced": {
+      "element": "ST23",
+      "block": "ST",
+      "index": 23,
+      "nickname": "$TimeSynced",
+      "description": ""
+    },
+    "$HwWatchdogMode": {
+      "element": "ST24",
+      "block": "ST",
+      "index": 24,
+      "nickname": "$HwWatchdogMode",
+      "description": ""
+    },
+    "$DisableHwWdog": {
+      "element": "ST25",
+      "block": "ST",
+      "index": 25,
+      "nickname": "$DisableHwWdog",
+      "description": ""
+    },
+    "$DisableMemtest": {
+      "element": "ST32",
+      "block": "ST",
+      "index": 32,
+      "nickname": "$DisableMemtest",
+      "description": ""
+    },
+    "$EnableDebug": {
+      "element": "ST33",
+      "block": "ST",
+      "index": 33,
+      "nickname": "$EnableDebug",
+      "description": ""
+    },
+    "$EnablePowerFlow": {
+      "element": "ST34",
+      "block": "ST",
+      "index": 34,
+      "nickname": "$EnablePowerFlow",
+      "description": ""
+    },
+    "$EnableNScan": {
+      "element": "ST35",
+      "block": "ST",
+      "index": 35,
+      "nickname": "$EnableNScan",
+      "description": ""
+    },
+    "$EnableMsgDump": {
+      "element": "ST36",
+      "block": "ST",
+      "index": 36,
+      "nickname": "$EnableMsgDump",
+      "description": "Enable protocol diagnostic dump to DMLogger (ST36)"
+    },
+    "$DisableSwWdog": {
+      "element": "ST37",
+      "block": "ST",
+      "index": 37,
+      "nickname": "$DisableSwWdog",
+      "description": ""
+    },
+    "$DumpToSecAdaptr": {
+      "element": "ST38",
+      "block": "ST",
+      "index": 38,
+      "nickname": "$DumpToSecAdaptr",
+      "description": "Route DMLogger dump to secondary ECOMEX adapter (ST38)"
+    },
+    "$WatchdogTimeout": {
+      "element": "ST128",
+      "block": "ST",
+      "index": 128,
+      "nickname": "$WatchdogTimeout",
+      "description": ""
+    },
+    "$IndexError": {
+      "element": "ST129",
+      "block": "ST",
+      "index": 129,
+      "nickname": "$IndexError",
+      "description": ""
+    },
+    "$MemoryError": {
+      "element": "ST130",
+      "block": "ST",
+      "index": 130,
+      "nickname": "$MemoryError",
+      "description": ""
+    },
+    "$InvalidInstr": {
+      "element": "ST131",
+      "block": "ST",
+      "index": 131,
+      "nickname": "$InvalidInstr",
+      "description": ""
+    },
+    "$OutOfRange": {
+      "element": "ST132",
+      "block": "ST",
+      "index": 132,
+      "nickname": "$OutOfRange",
+      "description": ""
+    },
+    "$Overflow": {
+      "element": "ST133",
+      "block": "ST",
+      "index": 133,
+      "nickname": "$Overflow",
+      "description": ""
+    },
+    "$InstIOChanged": {
+      "element": "ST134",
+      "block": "ST",
+      "index": 134,
+      "nickname": "$InstIOChanged",
+      "description": ""
+    },
+    "$IOConfigError": {
+      "element": "ST135",
+      "block": "ST",
+      "index": 135,
+      "nickname": "$IOConfigError",
+      "description": ""
+    },
+    "$IOMapError": {
+      "element": "ST136",
+      "block": "ST",
+      "index": 136,
+      "nickname": "$IOMapError",
+      "description": ""
+    },
+    "$LoopTuning": {
+      "element": "ST137",
+      "block": "ST",
+      "index": 137,
+      "nickname": "$LoopTuning",
+      "description": ""
+    },
+    "$MathStackOvrflw": {
+      "element": "ST138",
+      "block": "ST",
+      "index": 138,
+      "nickname": "$MathStackOvrflw",
+      "description": ""
+    },
+    "$FileSystemError": {
+      "element": "ST139",
+      "block": "ST",
+      "index": 139,
+      "nickname": "$FileSystemError",
+      "description": ""
+    },
+    "$BufferOverflow": {
+      "element": "ST140",
+      "block": "ST",
+      "index": 140,
+      "nickname": "$BufferOverflow",
+      "description": ""
+    },
+    "$DivideByZero": {
+      "element": "ST141",
+      "block": "ST",
+      "index": 141,
+      "nickname": "$DivideByZero",
+      "description": ""
+    },
+    "$DriverLoadError": {
+      "element": "ST142",
+      "block": "ST",
+      "index": 142,
+      "nickname": "$DriverLoadError",
+      "description": ""
+    },
+    "$DriverError": {
+      "element": "ST143",
+      "block": "ST",
+      "index": 143,
+      "nickname": "$DriverError",
+      "description": ""
+    },
+    "$SystemStopped": {
+      "element": "ST144",
+      "block": "ST",
+      "index": 144,
+      "nickname": "$SystemStopped",
+      "description": ""
+    },
+    "$QueuesFlushed": {
+      "element": "ST145",
+      "block": "ST",
+      "index": 145,
+      "nickname": "$QueuesFlushed",
+      "description": ""
+    },
+    "$CommStackOverrn": {
+      "element": "ST146",
+      "block": "ST",
+      "index": 146,
+      "nickname": "$CommStackOverrn",
+      "description": ""
+    },
+    "$InstrTerminated": {
+      "element": "ST147",
+      "block": "ST",
+      "index": 147,
+      "nickname": "$InstrTerminated",
+      "description": ""
+    },
+    "$CriticalIOError": {
+      "element": "ST148",
+      "block": "ST",
+      "index": 148,
+      "nickname": "$CriticalIOError",
+      "description": ""
+    },
+    "$BatteryLow": {
+      "element": "ST149",
+      "block": "ST",
+      "index": 149,
+      "nickname": "$BatteryLow",
+      "description": ""
+    },
+    "$LoginLockedOut": {
+      "element": "ST150",
+      "block": "ST",
+      "index": 150,
+      "nickname": "$LoginLockedOut",
+      "description": ""
+    },
+    "$IndexRealigned": {
+      "element": "ST151",
+      "block": "ST",
+      "index": 151,
+      "nickname": "$IndexRealigned",
+      "description": ""
+    },
+    "$IOError": {
+      "element": "ST152",
+      "block": "ST",
+      "index": 152,
+      "nickname": "$IOError",
+      "description": ""
+    },
+    "$EthMasterError": {
+      "element": "ST153",
+      "block": "ST",
+      "index": 153,
+      "nickname": "$EthMasterError",
+      "description": ""
+    },
+    "$EthSlaveOffline": {
+      "element": "ST154",
+      "block": "ST",
+      "index": 154,
+      "nickname": "$EthSlaveOffline",
+      "description": ""
+    },
+    "$IsrOverload": {
+      "element": "ST155",
+      "block": "ST",
+      "index": 155,
+      "nickname": "$IsrOverload",
+      "description": ""
+    },
+    "$QueueFull": {
+      "element": "ST156",
+      "block": "ST",
+      "index": 156,
+      "nickname": "$QueueFull",
+      "description": "Internal message queue full flag (ST156)"
+    },
+    "$PgmSwitchActive": {
+      "element": "ST192",
+      "block": "ST",
+      "index": 192,
+      "nickname": "$PgmSwitchActive",
+      "description": ""
+    },
+    "$CurPgmBuffer": {
+      "element": "ST193",
+      "block": "ST",
+      "index": 193,
+      "nickname": "$CurPgmBuffer",
+      "description": ""
+    },
+    "$SysConfigUpdate": {
+      "element": "ST194",
+      "block": "ST",
+      "index": 194,
+      "nickname": "$SysConfigUpdate",
+      "description": ""
+    },
+    "$PgmROMUpdate": {
+      "element": "ST200",
+      "block": "ST",
+      "index": 200,
+      "nickname": "$PgmROMUpdate",
+      "description": ""
+    },
+    "$SysCfgROMUpdate": {
+      "element": "ST201",
+      "block": "ST",
+      "index": 201,
+      "nickname": "$SysCfgROMUpdate",
+      "description": ""
+    },
+    "$DocROMUpdate": {
+      "element": "ST202",
+      "block": "ST",
+      "index": 202,
+      "nickname": "$DocROMUpdate",
+      "description": ""
+    },
+    "$SysSetROMUpdate": {
+      "element": "ST203",
+      "block": "ST",
+      "index": 203,
+      "nickname": "$SysSetROMUpdate",
+      "description": ""
+    },
+    "$UserROMUpdate": {
+      "element": "ST204",
+      "block": "ST",
+      "index": 204,
+      "nickname": "$UserROMUpdate",
+      "description": ""
+    },
+    "$SummerTime": {
+      "element": "ST768",
+      "block": "ST",
+      "index": 768,
+      "nickname": "$SummerTime",
+      "description": ""
+    },
+    "$Now": {
+      "element": "SDT0",
+      "block": "SDT",
+      "index": 0,
+      "nickname": "$Now",
+      "description": ""
+    },
+    "$SysShutdown": {
+      "element": "SDT1",
+      "block": "SDT",
+      "index": 1,
+      "nickname": "$SysShutdown",
+      "description": ""
+    },
+    "$SysStartup": {
+      "element": "SDT2",
+      "block": "SDT",
+      "index": 2,
+      "nickname": "$SysStartup",
+      "description": ""
+    }
+  },
+  "builtin_structures": {
+    "TIMER": {
+      "dwords": 2,
+      "fields": [
+        "Acc",
+        "Done",
+        "Zero",
+        "Timing",
+        "Reset",
+        "TT",
+        "EN",
+        "DN"
+      ]
+    },
+    "COUNTER": {
+      "dwords": 2,
+      "fields": [
+        "Acc",
+        "Done",
+        "Zero",
+        "Reset",
+        "Up",
+        "Down"
+      ]
+    },
+    "PID": {
+      "dwords": 16,
+      "fields": [
+        "Mode",
+        "SP",
+        "PV",
+        "Output",
+        "Bias",
+        "Gain",
+        "Reset",
+        "Rate",
+        "SampleTime",
+        "Err",
+        "Deadband",
+        "ClampHigh",
+        "ClampLow",
+        "AutoTuneState",
+        "Init",
+        "Done"
+      ]
+    },
+    "RAMPSOAK": {
+      "dwords": 6,
+      "fields": [
+        "Step",
+        "Steps",
+        "Done",
+        "Running",
+        "Hold",
+        "Output",
+        "TimeLeft"
+      ]
+    },
+    "DRUM": {
+      "dwords": 4,
+      "fields": [
+        "Step",
+        "TimeLeft",
+        "Count",
+        "Done",
+        "Running",
+        "Jog",
+        "Reset"
+      ]
+    },
+    "AXIS": {
+      "dwords": 20,
+      "fields": [
+        "CurrentPosition",
+        "CurrentVelocity",
+        "TargetPosition",
+        "TargetVelocity",
+        "MasterPosition",
+        "Configured",
+        "Fault",
+        "AtVelocity",
+        "InPosition",
+        "Idle",
+        "Homed",
+        "PosLimit",
+        "NegLimit",
+        "ScriptStep"
+      ]
+    },
+    "PWM": {
+      "dwords": 4,
+      "fields": [
+        "Frequency",
+        "DutyCycle",
+        "EnableOutput",
+        "Active"
+      ]
+    },
+    "TDO": {
+      "dwords": 6,
+      "fields": [
+        "Enabled",
+        "OutputState",
+        "ActiveStep",
+        "TableID",
+        "Error"
+      ]
+    },
+    "EIP_ADAPTER": {
+      "dwords": 8,
+      "fields": [
+        "Connected",
+        "Faulted",
+        "Inhibited",
+        "ErrorCode",
+        "RPI"
+      ]
+    },
+    "DATETIME": {
+      "dwords": 3,
+      "fields": [
+        "Year",
+        "Month",
+        "Day",
+        "DayOfWeek",
+        "Hour",
+        "Minute",
+        "Second",
+        "Date",
+        "Time"
+      ]
+    },
+    "STRING": {
+      "dwords": 17,
+      "fields": [
+        "Length",
+        "MaxLen"
+      ]
+    },
+    "PROGRAM": {
+      "dwords": 6,
+      "fields": [
+        "RanThisScan",
+        "Done",
+        "FirstRun",
+        "DoneThisScan",
+        "TimeSlice",
+        "Running",
+        "Suspended"
+      ]
+    },
+    "TASK": {
+      "dwords": 6,
+      "fields": [
+        "RanThisScan",
+        "Done",
+        "FirstRun",
+        "DoneThisScan",
+        "TimeSlice",
+        "EnableOnce",
+        "Interval"
+      ]
+    },
+    "FILEHANDLE": {
+      "dwords": 4,
+      "fields": [
+        "Open",
+        "EOF",
+        "FileSize",
+        "FilePos",
+        "ErrorCode"
+      ]
+    }
+  }
+}

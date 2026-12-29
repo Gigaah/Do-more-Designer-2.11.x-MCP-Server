@@ -1,0 +1,154 @@
+{
+  "generated_utc": "2026-12-29T00:26:51.538931+00:00",
+  "bin_dir": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin",
+  "profiles_dir": "C:\\Users\\Public\\Documents\\Do-more\\Profiles",
+  "count": 12,
+  "rules": [
+    {
+      "id": "E089",
+      "severity": "Error",
+      "title": "Invalid UDT or Memory Image Reference",
+      "remediation": "Verify UDT definition exists in #BEGIN UDT_CONFIG before referencing in MEM_CONFIG or logic."
+    },
+    {
+      "id": "W83",
+      "severity": "Warning",
+      "title": "Nicknames Excluded From PLC While IIoT Service Enabled",
+      "remediation": "Uncheck 'Exclude Nicknames from PLC' in Project Options (IDD=9266) when REST API, BX-P-OPCUA, or BX-P-SPARK is enabled."
+    },
+    {
+      "id": "W84",
+      "severity": "Warning",
+      "title": "IIoT Exposed Tag Limit Approaching / Exceeded",
+      "remediation": "Keep OPC UA <= 500 points and Sparkplug B <= 300 tags."
+    },
+    {
+      "id": "W85",
+      "severity": "Warning",
+      "title": "BX-P-ECOMEX Subnet Conflict With Primary Ethernet Port",
+      "remediation": "Assign BX-P-ECOMEX to a distinct IP subnet from the primary BRX Ethernet port."
+    },
+    {
+      "id": "W86",
+      "severity": "Warning",
+      "title": "BX-P-ECOMEX Gateway Conflict",
+      "remediation": "Only one default gateway is active across Primary Ethernet and BX-P-ECOMEX."
+    },
+    {
+      "id": "W88",
+      "severity": "Warning",
+      "title": "Memory Image Region Out of Sync With UDT Schema",
+      "remediation": "Export Memory Image CSV before modifying UDT layout, then re-import."
+    },
+    {
+      "id": "W130",
+      "severity": "Warning",
+      "title": "Duplicate Output Coil Reference",
+      "remediation": "Verify multiple OUT coils to the same element are in mutually exclusive stages or consolidate logic."
+    },
+    {
+      "id": "W425",
+      "severity": "Warning",
+      "title": "Unreferenced Code-Block or Stage",
+      "remediation": "Call the code-block with RUN/ENTASK/CALL or remove unused block."
+    },
+    {
+      "id": "W462",
+      "severity": "Warning",
+      "title": "Encrypted Ethernet Policy / Certificate Warning",
+      "remediation": "Verify TLS certificate validity and $EthSecrtyPolicy (DST73) configuration."
+    },
+    {
+      "id": "M87",
+      "severity": "Message",
+      "title": "Retentive Range Configuration Notice",
+      "remediation": "Informational: review retentive ranges in Memory Configuration."
+    },
+    {
+      "id": "M133",
+      "severity": "Message",
+      "title": "Implicit Extra Info Marker Applied",
+      "remediation": "Informational: HSIO/Analog scaling marker (*, ?, c, t, p, A, P, T) active on element."
+    },
+    {
+      "id": "M134",
+      "severity": "Message",
+      "title": "2.11 Project Feature Compatibility Note",
+      "remediation": "Informational: project uses Do-more 2.11 features requiring OS 2.11+."
+    }
+  ],
+  "by_id": {
+    "E089": {
+      "id": "E089",
+      "severity": "Error",
+      "title": "Invalid UDT or Memory Image Reference",
+      "remediation": "Verify UDT definition exists in #BEGIN UDT_CONFIG before referencing in MEM_CONFIG or logic."
+    },
+    "W83": {
+      "id": "W83",
+      "severity": "Warning",
+      "title": "Nicknames Excluded From PLC While IIoT Service Enabled",
+      "remediation": "Uncheck 'Exclude Nicknames from PLC' in Project Options (IDD=9266) when REST API, BX-P-OPCUA, or BX-P-SPARK is enabled."
+    },
+    "W84": {
+      "id": "W84",
+      "severity": "Warning",
+      "title": "IIoT Exposed Tag Limit Approaching / Exceeded",
+      "remediation": "Keep OPC UA <= 500 points and Sparkplug B <= 300 tags."
+    },
+    "W85": {
+      "id": "W85",
+      "severity": "Warning",
+      "title": "BX-P-ECOMEX Subnet Conflict With Primary Ethernet Port",
+      "remediation": "Assign BX-P-ECOMEX to a distinct IP subnet from the primary BRX Ethernet port."
+    },
+    "W86": {
+      "id": "W86",
+      "severity": "Warning",
+      "title": "BX-P-ECOMEX Gateway Conflict",
+      "remediation": "Only one default gateway is active across Primary Ethernet and BX-P-ECOMEX."
+    },
+    "W88": {
+      "id": "W88",
+      "severity": "Warning",
+      "title": "Memory Image Region Out of Sync With UDT Schema",
+      "remediation": "Export Memory Image CSV before modifying UDT layout, then re-import."
+    },
+    "W130": {
+      "id": "W130",
+      "severity": "Warning",
+      "title": "Duplicate Output Coil Reference",
+      "remediation": "Verify multiple OUT coils to the same element are in mutually exclusive stages or consolidate logic."
+    },
+    "W425": {
+      "id": "W425",
+      "severity": "Warning",
+      "title": "Unreferenced Code-Block or Stage",
+      "remediation": "Call the code-block with RUN/ENTASK/CALL or remove unused block."
+    },
+    "W462": {
+      "id": "W462",
+      "severity": "Warning",
+      "title": "Encrypted Ethernet Policy / Certificate Warning",
+      "remediation": "Verify TLS certificate validity and $EthSecrtyPolicy (DST73) configuration."
+    },
+    "M87": {
+      "id": "M87",
+      "severity": "Message",
+      "title": "Retentive Range Configuration Notice",
+      "remediation": "Informational: review retentive ranges in Memory Configuration."
+    },
+    "M133": {
+      "id": "M133",
+      "severity": "Message",
+      "title": "Implicit Extra Info Marker Applied",
+      "remediation": "Informational: HSIO/Analog scaling marker (*, ?, c, t, p, A, P, T) active on element."
+    },
+    "M134": {
+      "id": "M134",
+      "severity": "Message",
+      "title": "2.11 Project Feature Compatibility Note",
+      "remediation": "Informational: project uses Do-more 2.11 features requiring OS 2.11+."
+    }
+  }
+}

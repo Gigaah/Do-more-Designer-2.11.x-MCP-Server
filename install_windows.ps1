@@ -1,18 +1,15 @@
 <#
 .SYNOPSIS
-    One-click Windows 11 installer for Do-more Designer 2.11.x & BRX PLC MCP Server.
+    One-click Windows 11 developer installer for Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.0).
 .DESCRIPTION
-    1. Verifies Python 3.10+ on Windows 11
-    2. Creates an isolated .venv and installs domore-designer-mcp (with pywinauto, pywin32, mcp, pillow)
-    3. Optionally installs OPC UA support (asyncua) for Do-more 2.11.x BX-P-OPCUA POM
-    4. Runs domore-mcp-doctor to auto-detect Do-more Designer 2.11.x and check UIPI elevation
-    5. Optionally writes Antigravity's ~/.gemini/config/mcp_config.json
-.EXAMPLE
-    .\install_windows.ps1 -PlcIp "192.168.1.100" -WithOpcUa -ConfigureAntigravity
+    1. Verifies Python 3.11+ on Windows 11 (rejecting Microsoft Store alias stubs)
+    2. Creates an isolated .venv and installs domore-designer-brx-mcp
+    3. Extracts/verifies all 7 Do-more 2.11.2 Knowledge Bases
+    4. Runs domore-mcp-verify & domore-mcp-doctor
+    5. Optionally merges Antigravity ~/.gemini/config/mcp_config.json (UTF-8 no BOM) under 'domore-designer-brx'
 #>
 param(
     [string]$PlcIp = "",
-    [switch]$WithOpcUa,
     [switch]$ConfigureAntigravity,
     [switch]$UseHttpBridge
 )
@@ -21,9 +18,8 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $RepoRoot
 
-Write-Host "=== Do-more Designer 2.11.x & BRX PLC MCP Server - Windows 11 Installer ===" -ForegroundColor Cyan
+Write-Host "=== Do-more Designer 2.11.2 & BRX PLC MCP Server (V5.0) - Windows 11 Installer ===" -ForegroundColor Cyan
 
-# 1. Locate Python 3.10+ (rejecting Windows 11 Microsoft Store alias stubs)
 $PythonExe = $null
 foreach ($cand in @("py.exe", "python.exe", "python3.exe")) {
     $cmd = Get-Command $cand -ErrorAction SilentlyContinue
@@ -36,7 +32,7 @@ foreach ($cand in @("py.exe", "python.exe", "python3.exe")) {
         }
         if ($resolved -and ($resolved.ToLower() -notlike "*\microsoft\windowsapps\*")) {
             $ver = & $resolved -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>$null
-            if ($ver -match "^3\.(\d+)" -and [int]$Matches[1] -ge 10) {
+            if ($ver -match "^3\.(\d+)" -and [int]$Matches[1] -ge 11) {
                 $PythonExe = $resolved.Trim()
                 Write-Host "[OK] Found Python $ver ($PythonExe)" -ForegroundColor Green
                 break
@@ -45,10 +41,9 @@ foreach ($cand in @("py.exe", "python.exe", "python3.exe")) {
     } catch {}
 }
 if (-not $PythonExe) {
-    throw "Python 3.10+ not found. Double-click INSTALL.bat (or DoMore-Designer-2.11.x-MCP-Installer.cmd) to auto-install Python 3.12 automatically."
+    throw "Python 3.11+ not found. Double-click DoMore-Designer-2.11.x-MCP-InstallerV5.0.cmd to auto-install Python 3.12."
 }
 
-# 2. Create virtual environment
 $VenvDir = Join-Path $RepoRoot ".venv"
 $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
 if (-not (Test-Path $VenvPython)) {
@@ -56,48 +51,32 @@ if (-not (Test-Path $VenvPython)) {
     & $PythonExe -m venv $VenvDir
 }
 
-# 3. Install package & Windows 11 dependencies
-Write-Host "[*] Upgrading pip and installing domore-designer-mcp..." -ForegroundColor Yellow
+Write-Host "[*] Upgrading pip and installing domore-designer-brx-mcp..." -ForegroundColor Yellow
 & $VenvPython -m pip install --upgrade pip
-if ($WithOpcUa) {
-    & $VenvPython -m pip install -e ".[opcua]"
-} else {
-    & $VenvPython -m pip install -e "."
-}
+& $VenvPython -m pip install -e "."
 
-# 4. Run Windows 11 verification & diagnostics
+Write-Host "[*] Extracting/verifying all 7 Do-more 2.11.2 Knowledge Bases..." -ForegroundColor Yellow
+& $VenvPython scripts\extract_domore_kb.py
+
 Write-Host "`n[*] Running domore-mcp-verify & domore-mcp-doctor..." -ForegroundColor Cyan
-$VerifyArgs = @("-m", "domore_designer_mcp.installer_verify")
-if ($PlcIp -ne "") { $VerifyArgs += @("--plc-ip", $PlcIp) }
-if ($WithOpcUa) { $VerifyArgs += "--expect-opcua" }
-& $VenvPython @VerifyArgs
+& $VenvPython -m domore_designer_mcp.installer_verify
+& $VenvPython -m domore_designer_mcp.doctor
 
-$DoctorArgs = @("-m", "domore_designer_mcp.doctor", "--print-configs")
-if ($PlcIp -ne "") { $DoctorArgs += @("--plc-ip", $PlcIp) }
-if ($UseHttpBridge) { $DoctorArgs += @("--http-url", "http://127.0.0.1:8765/mcp") }
-& $VenvPython @DoctorArgs
-
-# 5. Optional: auto-configure Antigravity ~/.gemini/config/mcp_config.json (PS 5.1 safe, UTF-8 no BOM)
 if ($ConfigureAntigravity) {
     $AgyCfgPath = Join-Path $env:USERPROFILE ".gemini\config\mcp_config.json"
     $MergeArgs = @(
         "-m", "domore_designer_mcp.installer_verify",
         "--merge-client-config", $AgyCfgPath,
+        "--server-name", "domore-designer-brx",
         "--python-exe", $VenvPython
     )
     if ($UseHttpBridge) {
         $MergeArgs += @("--http-url", "http://127.0.0.1:8765/mcp")
-    } elseif ($PlcIp -ne "") {
-        $MergeArgs += @("--plc-ip", $PlcIp)
+    } else {
+        if ($PlcIp -ne "") { $MergeArgs += @("--plc-ip", $PlcIp) }
     }
     & $VenvPython @MergeArgs | Out-Null
-    Write-Host "`n[OK] Updated Antigravity MCP config at: $AgyCfgPath" -ForegroundColor Green
+    Write-Host "`n[OK] Updated Antigravity MCP config at: $AgyCfgPath (server='domore-designer-brx')" -ForegroundColor Green
 }
 
 Write-Host "`n=== Installation Complete ===" -ForegroundColor Green
-Write-Host "Next steps:"
-Write-Host "  1. Standard mode (DmDesigner unelevated): Restart Antigravity / Claude Desktop."
-Write-Host "  2. Elevated mode (if DmDesigner runs As Administrator): Run .\start_http_bridge.ps1 as Administrator"
-Write-Host "     and configure Antigravity with url: http://127.0.0.1:8765/mcp"
-Write-Host "  3. Optional UI calibration: open Do-more Designer 2.11.x and run:"
-Write-Host "     `"$VenvPython`" -m domore_designer_mcp.doctor --calibrate"

@@ -1,9 +1,12 @@
 {
   "mcpServers": {
     "domore-designer-brx": {
-      "command": "C:\\Tools\\domore-designer-mcp\\.venv\\Scripts\\python.exe",
+      "command": "%LOCALAPPDATA%\\DoMore-Designer-MCP\\.venv\\Scripts\\python.exe",
       "args": ["-m", "domore_designer_mcp.server"],
       "env": {
+        "DMD_REQUIRE_CONFIRM": "true",
+        "DMD_AUTO_BACKUP": "true",
+        "DMD_EXE_PATH": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin\\DmDesigner.exe",
         "BRX_PLC_IP": "192.168.1.100"
       }
     }

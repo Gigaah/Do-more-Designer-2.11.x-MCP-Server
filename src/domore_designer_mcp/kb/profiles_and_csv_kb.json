@@ -1,0 +1,291 @@
+{
+  "generated_utc": "2026-12-29T00:26:51.538931+00:00",
+  "bin_dir": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin",
+  "profiles_dir": "C:\\Users\\Public\\Documents\\Do-more\\Profiles",
+  "mdp_count": 18,
+  "eds_count": 31,
+  "mdp_profiles": [
+    {
+      "file": "CLICK CPUs.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\CLICK CPUs.mdp",
+      "name": "Generic CLICK",
+      "description": "CLICK and CLICK Plus"
+    },
+    {
+      "file": "DirectLOGIC CPUs.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\DirectLOGIC CPUs.mdp",
+      "name": "Generic DirectLOGIC",
+      "description": "DirectLOGIC 05/06/205/405 CPU"
+    },
+    {
+      "file": "DuraPulse GS1.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\DuraPulse GS1.mdp",
+      "name": "DURAPulse GS1",
+      "description": "GS1 Series Variable Frequency A/C Drive"
+    },
+    {
+      "file": "DuraPulse GS2.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\DuraPulse GS2.mdp",
+      "name": "DURAPulse GS2",
+      "description": "GS2 Series Variable Frequency A/C Drive"
+    },
+    {
+      "file": "DuraPulse GS20.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\DuraPulse GS20.mdp",
+      "name": "DURAPulse GS20 (GS2 Mode)",
+      "description": "GS20 Series Variable Frequency A/C Drive in GS2 Mode"
+    },
+    {
+      "file": "DuraPulse GS3.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\DuraPulse GS3.mdp",
+      "name": "DURAPulse GS3",
+      "description": "GS3 Series Variable Frequency A/C Drive"
+    },
+    {
+      "file": "DuraPulse GS4.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\DuraPulse GS4.mdp",
+      "name": "DURAPulse GS4",
+      "description": "GS4 Series Variable Frequency A/C Drive"
+    },
+    {
+      "file": "LS Electric Servo.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\LS Electric Servo.mdp",
+      "name": "LS Electric Servo Drive",
+      "description": "L7C servo system, 400W"
+    },
+    {
+      "file": "Socomec Diris V1_2.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\Socomec Diris V1_2.mdp",
+      "name": "Socomec Power Monitor",
+      "description": "Diris Series A10/A20"
+    },
+    {
+      "file": "Socomec Diris.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\Socomec Diris.mdp",
+      "name": "Socomec Power Monitor",
+      "description": "Diris Series A10/A20"
+    },
+    {
+      "file": "STRIDE 4 RTD.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 4 RTD.mdp",
+      "name": "STRIDE SIO-MB04RTDS",
+      "description": "4 Channel, RTD input, 16-bit resolution, isolated, RTD types: Pt100, Pt1000, Ni100 and Ni1000"
+    },
+    {
+      "file": "STRIDE 4 THM.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 4 THM.mdp",
+      "name": "STRIDE SIO-MB04THMS",
+      "description": "8 Channel, Thermocouple input, 16-bit resolution, isolated, THM types: J, E, K, R, S, T, B, N"
+    },
+    {
+      "file": "STRIDE 4 VC AI.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 4 VC AI.mdp",
+      "name": "STRIDE SIO-MB04ADS",
+      "description": "4 Channel, current or voltage analog input, 16-bit, isolated, input signal ranges of +/- 20 mA, +/- 10 VDC"
+    },
+    {
+      "file": "STRIDE 4 VC AO.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 4 VC AO.mdp",
+      "name": "SIO-MB04DAS",
+      "description": "STRIDE analog output module, 4-channel, current/voltage, 16-bit, isolated, output current signal range(s) of 0-20 mA, output voltage signal range(s) of 0-10 VDC"
+    },
+    {
+      "file": "STRIDE 8 C AI.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 8 C AI.mdp",
+      "name": "STRIDE SIO-MB08ADS-1",
+      "description": "8 Channel, current analog input, 16-bit, isolated, Input signal range of 0-20 mA"
+    },
+    {
+      "file": "STRIDE 8 THM.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 8 THM.mdp",
+      "name": "STRIDE SIO-MB08THMS",
+      "description": "8 Channel, Thermocouple input, 16-bit resolution, isolated, thermocouple types: J, E, K, R, S, T, B, N"
+    },
+    {
+      "file": "STRIDE 8 V AI.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\STRIDE 8 V AI.mdp",
+      "name": "STRIDE SIO-MB08ADS-2",
+      "description": "8 Channel, voltage analog input, 16-bit, isolated, voltage signal ranges of +/- 10 VDC"
+    },
+    {
+      "file": "WEG SSW07.mdp",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\WEG SSW07.mdp",
+      "name": "WEG Electric soft starter",
+      "description": "SSW07 & SSW08 series, 220/460/575 VAC at 3-phase, Trip Class 5/10/20/30, rated for 3 start/hour, internally bypassed"
+    }
+  ],
+  "eds_files": [
+    {
+      "file": "RFID-SA-HF-EIP.EDS",
+      "vendor": "AutomationDirect",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\AutomationDirect\\RFID-SA-HF-EIP\\RFID-SA-HF-EIP.EDS"
+    },
+    {
+      "file": "RFID-SA-HF-EIP_NOC.EDS",
+      "vendor": "AutomationDirect",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\AutomationDirect\\RFID-SA-HF-EIP\\RFID-SA-HF-EIP_NOC.EDS"
+    },
+    {
+      "file": "BNI EIP-508-105-Z015.eds",
+      "vendor": "Balluff",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\Balluff\\IO-Link Master\\BNI006A\\BNI EIP-508-105-Z015.eds"
+    },
+    {
+      "file": "BNI EIP-508-105-R015.eds",
+      "vendor": "Balluff",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\Balluff\\IO-Link Master\\BNI008M\\BNI EIP-508-105-R015.eds"
+    },
+    {
+      "file": "BNI EIP-508-105-Z015.eds",
+      "vendor": "Balluff",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\Balluff\\IO-Link Master\\BNI00HM\\BNI EIP-508-105-Z015.eds"
+    },
+    {
+      "file": "di-soric_cs60_0103.eds",
+      "vendor": "di-soric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\di-soric\\nVisioni_cs60_0103\\di-soric_cs60_0103.eds"
+    },
+    {
+      "file": "GS20A_CM_ENETIP_Rev1_2.eds",
+      "vendor": "GS_Drives",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\GS_Drives\\GS20A_CM_ENETIP_Rev1_2.eds"
+    },
+    {
+      "file": "GS30A_CM_EIP1_Rev1_0.eds",
+      "vendor": "GS_Drives",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\GS_Drives\\GS30A-CM-EIP1\\GS30A_CM_EIP1_Rev1_0.eds"
+    },
+    {
+      "file": "GS30A_CM_EIP2_Rev1_0.eds",
+      "vendor": "GS_Drives",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\GS_Drives\\GS30A-CM-EIP2\\GS30A_CM_EIP2_Rev1_0.eds"
+    },
+    {
+      "file": "GS4_CM_ENETIP_Rev4_5.eds",
+      "vendor": "GS_Drives",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\GS_Drives\\GS4_CM_ENETIP_Rev4_5.eds"
+    },
+    {
+      "file": "2021-07-29_ifm_o2d5xx.eds",
+      "vendor": "ifm Electronic",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\ifm Electronic\\O2D5xx\\2021-07-29_ifm_o2d5xx.eds"
+    },
+    {
+      "file": "2022-01-11_ifm_o2i5xx.eds",
+      "vendor": "ifm Electronic",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\ifm Electronic\\O2I5xx\\2022-01-11_ifm_o2i5xx.eds"
+    },
+    {
+      "file": "O3D3-EDS-V2.2.eds",
+      "vendor": "ifm Electronic",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\ifm Electronic\\O3D3xx\\O3D3-EDS-V2.2.eds"
+    },
+    {
+      "file": "IronHorse_ACG_ET2_Rev1_0.eds",
+      "vendor": "IronHorse",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\IronHorse\\ACG-ET2\\IronHorse_ACG_ET2_Rev1_0.eds"
+    },
+    {
+      "file": "Automationdirect_IronHorse_ACN-ECAT.eds",
+      "vendor": "IronHorse",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\IronHorse\\ACN-ECAT\\Automationdirect_IronHorse_ACN-ECAT.eds"
+    },
+    {
+      "file": "IronHorse_ACN-ETH_Rev1_2.eds",
+      "vendor": "IronHorse",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\IronHorse\\ACN-ETH\\IronHorse_ACN-ETH_Rev1_2.eds"
+    },
+    {
+      "file": "LAUMAS TLB4-RE EIS V1.3.EDS",
+      "vendor": "LAUMAS",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\LAUMAS\\TLB4ETHEIP\\LAUMAS TLB4-RE EIS V1.3.EDS"
+    },
+    {
+      "file": "Lika EXM5XX-13-14-EP_v1_1.eds",
+      "vendor": "Lika",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\Lika\\AM5xx\\Lika EXM5XX-13-14-EP_v1_1.eds"
+    },
+    {
+      "file": "XBL-EIPT_V21.eds",
+      "vendor": "LS Electric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\LS Electric\\XBL-EIPT\\XBL-EIPT_V21.eds"
+    },
+    {
+      "file": "54631_IMPACT67_Pro_E_DIO8_IOL8_5P.eds",
+      "vendor": "MURR",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\MURR\\54631\\54631_IMPACT67_Pro_E_DIO8_IOL8_5P.eds"
+    },
+    {
+      "file": "CMV-E_X-4X_Rev2.eds",
+      "vendor": "NITRA",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\NITRA\\CMV-E_X-4X_Rev2.eds"
+    },
+    {
+      "file": "NITRA_PAL_Rev1_0.eds",
+      "vendor": "NITRA",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\NITRA\\NITRA_PAL_Rev1_0.eds"
+    },
+    {
+      "file": "EDS_ABCCDP_EIP_2P_V_1_0.EDS",
+      "vendor": "SR_Series_SoftStarters",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\SR_Series_SoftStarters\\SR55\\SR55-CM-ENETIP\\EDS_ABCCDP_EIP_2P_V_1_0.EDS"
+    },
+    {
+      "file": "EDS_ABCCDP_EIP_2P_V_2_0.EDS",
+      "vendor": "SR_Series_SoftStarters",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\SR_Series_SoftStarters\\SR55\\SR55-CM-ENETIP2\\EDS_ABCCDP_EIP_2P_V_2_0.EDS"
+    },
+    {
+      "file": "SIOL-EI8B_STRIDE_IO-Link_Basic_DIO8_IOL8_Rev1_6.eds",
+      "vendor": "Stride",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\Stride\\SIOL_EI8B\\SIOL-EI8B_STRIDE_IO-Link_Basic_DIO8_IOL8_Rev1_6.eds"
+    },
+    {
+      "file": "Toshiba VF-AS3.eds",
+      "vendor": "Toshiba",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\Toshiba\\AS3 Series Drives\\Toshiba VF-AS3.eds"
+    },
+    {
+      "file": "co_cfw320_v10x.eds",
+      "vendor": "WEG Electric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\WEG Electric\\CFW320 CANopen\\co_cfw320_v10x.eds"
+    },
+    {
+      "file": "eip_cfw320_v10x.eds",
+      "vendor": "WEG Electric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\WEG Electric\\CFW320-CETH\\eip_cfw320_v10x.eds"
+    },
+    {
+      "file": "eip_cfw500_v31x.eds",
+      "vendor": "WEG Electric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\WEG Electric\\CFW500\\eip_cfw500_v31x.eds"
+    },
+    {
+      "file": "005A0000002E0100.eds",
+      "vendor": "WEG Electric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\WEG Electric\\SSW900 Anybus-CC\\005A0000002E0100.eds"
+    },
+    {
+      "file": "EIP_SSW900_V15X.eds",
+      "vendor": "WEG Electric",
+      "path": "C:\\Users\\Public\\Documents\\Do-more\\Profiles\\EDS\\WEG Electric\\SSW900-CETH-W\\EIP_SSW900_V15X.eds"
+    }
+  ],
+  "csv_schemas": {
+    "element_doc_5col": [
+      "Element",
+      "FLAGS = ...",
+      "Nickname",
+      "ExtraInfo",
+      "Description"
+    ],
+    "element_doc_4col_symbolic_const": [
+      "SCx",
+      "Nickname",
+      "Value",
+      "Description"
+    ],
+    "cmore_2_11_header": "#DM_EXPORT_VERSION 3",
+    "memory_data_2_11": "Supports Bit (byte-aligned x8), Numeric, String (\"\" escaped), and Shared-UDT top schema header"
+  }
+}

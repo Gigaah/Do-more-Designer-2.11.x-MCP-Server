@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Launch the Do-more Designer 2.11.1 MCP Server as a local Streamable HTTP bridge on Windows 11.
+    Launch the Do-more Designer 2.11.2 & BRX PLC MCP Server as a local Streamable HTTP bridge on Windows 11.
 .DESCRIPTION
-    Use this script (Run as Administrator) if Do-more Designer 2.11.1 runs elevated on your PC.
+    Use this script (Run as Administrator) if Do-more Designer 2.11.x runs elevated on your PC.
     Windows 11 UIPI blocks an unelevated MCP stdio server from controlling an elevated DmDesigner.exe.
     Running this bridge elevated on http://127.0.0.1:8765/mcp allows an unelevated AI client
-    (Antigravity, etc.) to safely drive Do-more Designer 2.11.1 over localhost Streamable HTTP.
+    (Antigravity, etc.) to safely drive Do-more Designer 2.11.2 over localhost Streamable HTTP.
 #>
 param(
     [string]$HostAddr = "127.0.0.1",
@@ -19,7 +19,7 @@ $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $VenvPython = Join-Path $RepoRoot ".venv\Scripts\python.exe"
 
 if (-not (Test-Path $VenvPython)) {
-    throw "Virtual environment not found at $VenvPython. Run .\install_windows.ps1 first."
+    throw "Virtual environment not found at $VenvPython. Run .\INSTALL.bat first."
 }
 
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
@@ -40,5 +40,5 @@ $ArgsList = @(
 if ($PlcIp -ne "") { $ArgsList += @("--plc-ip", $PlcIp) }
 if ($ReadOnly) { $ArgsList += "--read-only" }
 
-Write-Host "[*] Starting Streamable HTTP MCP endpoint at http://${HostAddr}:${Port}/mcp" -ForegroundColor Cyan
+Write-Host "[*] Starting Do-more 2.11 BRX Streamable HTTP MCP endpoint at http://${HostAddr}:${Port}/mcp" -ForegroundColor Cyan
 & $VenvPython @ArgsList

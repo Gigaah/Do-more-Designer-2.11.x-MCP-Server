@@ -1,0 +1,127 @@
+{
+  "generated_utc": "2026-12-29T00:26:51.538931+00:00",
+  "bin_dir": "C:\\Program Files (x86)\\Do-more\\Designer2_11\\Bin",
+  "profiles_dir": "C:\\Users\\Public\\Documents\\Do-more\\Profiles",
+  "section_order": [
+    "PLC",
+    "SYS_CONFIG",
+    "SYS_CONFIG2",
+    "DEVICE",
+    "UDT_CONFIG",
+    "MEM_CONFIG",
+    "SUB_CONFIG",
+    "FUNC_CONFIG",
+    "CODE_BLOCKS",
+    "ELEMENT_DOC"
+  ],
+  "code_block_delimiters": {
+    "PROGRAM": [
+      "$PRGRM",
+      "$PGMEND"
+    ],
+    "TASK": [
+      "$TSK",
+      "$TSKEND"
+    ],
+    "ISR": [
+      "$INT",
+      "$INTEND"
+    ],
+    "SUBROUTINE": [
+      "$FUNCTION",
+      "$FUNCEND"
+    ],
+    "LOGIC_MODULE": [
+      "$LGCMOD",
+      "$LGCEND"
+    ]
+  },
+  "rejected_mnemonics": {
+    "INV": "NOT"
+  },
+  "element_doc_flags": {
+    "rest": [
+      "REST_READONLY",
+      "REST_DISABLED"
+    ],
+    "sparkplug": [
+      "SPARK_DISABLED",
+      "SPARK_READONLY",
+      "SPARK_READWRITE"
+    ],
+    "opcua": [
+      "OPCUA_DISABLED",
+      "OPCUA_READONLY",
+      "OPCUA_READWRITE"
+    ],
+    "limits": {
+      "opcua_max_points": 500,
+      "sparkplug_max_tags": 300
+    },
+    "forbidden_flags": [
+      "REST_READWRITE"
+    ]
+  },
+  "cast_rules": {
+    "omit_redundant_native_width": [
+      "V:UW",
+      "V:SW",
+      "N:SW",
+      "N:UW",
+      "D:SD",
+      "D:UD",
+      "R:R"
+    ],
+    "narrowing_requires_offset": [
+      "V:UB",
+      "V:SB",
+      "N:UB",
+      "N:SB",
+      "D:UW",
+      "D:SW",
+      "D:UB",
+      "D:SB"
+    ],
+    "valid_examples": [
+      "V133:S",
+      "N0:U",
+      "D0:U",
+      "D0:R",
+      "V3000:UB0",
+      "D0:UW1",
+      "V0:SD",
+      "C0:UB"
+    ]
+  },
+  "array_subscript_rules": {
+    "no_spaces_inside_brackets": true,
+    "standard_index_register": "V",
+    "standard_max_displacement": 63,
+    "expression_contacts_allow_math": true
+  },
+  "print_script_functions": [
+    "FmtInt",
+    "FmtReal",
+    "FmtDate",
+    "FmtTime",
+    "FmtBit",
+    "FmtString",
+    "FmtTimer",
+    "Lookup",
+    "Raw"
+  ],
+  "axscript_commands": [
+    "SETPROP",
+    "HOME",
+    "MOVEABS",
+    "MOVEREL",
+    "MOVEREG",
+    "VEL",
+    "WAIT",
+    "WAITPOS",
+    "SET",
+    "RST",
+    "WHILE",
+    "WEND"
+  ]
+}
